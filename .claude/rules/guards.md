@@ -15,7 +15,7 @@ Exception classes, status codes, and the filter chain: `exceptions.md`, `excepti
 Nest runs guards bottom-up: the decorator nearest the method executes first, so a guard that reads state another guard sets sits above it. A misordered stack boots and answers the reading guard's `*GuardMissingException` on every request (Guards).
 
 ```typescript
-@Doc({ summary: '…' })                 // 1.  OpenAPI operation + global error kit
+@Doc({ summary: '…' })                 // 1.  OpenAPI operation, errors, and security; runs last
 @Response('example.action')            // 2.  @Response / @ResponsePagination / @ResponseFile
 @Header(name, value)                   // 3.  Static response header, when set
 @TermPolicyAcceptanceProtected(...)    // 4.  Term policy
@@ -68,5 +68,5 @@ A context row is used whole, a route that returns the resource included (the pro
 
 ## Decorators
 
-- A `*Protected` decorator returns `applyDecorators(...)` and checks only its own arguments, when the route is decorated, so a bad route fails the boot: `RoleProtectedEmptyException`, `PolicyProtectedEmptyException`, `PolicyProtectedActionEmptyException`, `FeatureFlagKeyEmptyException`, `FeatureFlagKeyNestedException`, `RequestEnvProtectedEmptyException`. It checks no guard prerequisite and reads no `GUARDS_METADATA`. A raw `(target, propertyKey, descriptor)` body belongs only to a kit helper needing `descriptor.value` (`DocErrors` in `src/common/doc/decorators/doc.decorator.ts`, `Response` in `src/common/response/decorators/response.decorator.ts`).
+- A `*Protected` decorator returns `applyDecorators(...)` and checks only its own arguments, when the route is decorated, so a bad route fails the boot: `RoleProtectedEmptyException`, `PolicyProtectedEmptyException`, `PolicyProtectedActionEmptyException`, `FeatureFlagKeyEmptyException`, `FeatureFlagKeyNestedException`, `RequestEnvProtectedEmptyException`. It checks no guard prerequisite and reads no `GUARDS_METADATA`. A raw `(target, propertyKey, descriptor)` body belongs only to a kit helper needing `descriptor.value` (`DocErrors` in `src/common/doc/decorators/doc.decorator.ts`, `Response` in `src/common/response/decorators/response.decorator.ts`) and to the one decorator inside `FeatureFlagProtected`'s `applyDecorators(...)` that documents `x-anonymous-id` (`http.md`, Responses and OpenAPI).
 - A `<Module>[<Concern>]Context()` param decorator (`http.md`, Controllers) returns the `I<Module>[<Concern>]Context` its module's guard or middleware wrote under `<Module>[<Concern>]ContextStoreKey`; a missing one throws `RequestContextMissingException` naming the key (500), so a route its guards do not satisfy fails on the first call. `RequestContext()` alone assembles its value from `RequestLogStoreKey` and `RequestLanguageStoreKey`. `IProjectContext.projectMember` alone is nullable. No other param decorator exists.

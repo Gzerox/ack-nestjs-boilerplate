@@ -17,6 +17,7 @@ import {
     DocSecurityMetaKey,
 } from '@common/doc/constants/doc.constant';
 import { getHeaderParameterNames } from '@test/unit/helpers/test.unit.decorator.helper';
+import { ResponseErrorSchema } from '@common/response/dtos/response.error.dto';
 import { EnumRequestHeader } from '@common/request/enums/request.enum';
 
 const ApiResponseMetaKey = 'swagger/apiResponse';
@@ -169,7 +170,7 @@ describe('doc.decorator', () => {
             expect(stored.length).toBeGreaterThan(1);
         });
 
-        it('writes one response per status, each recorded error linked once', () => {
+        it('writes one response per status, each recorded error as one inline example', () => {
             const descriptor: IMethodDescriptor = { value: vi.fn() };
 
             DocErrors(required)({}, 'exampleMethod', descriptor);
@@ -184,35 +185,75 @@ describe('doc.decorator', () => {
                 ApiResponseMetaKey,
                 descriptor.value
             ) as Record<number, IApiResponseEntry>;
-            expect(responses[HttpStatus.UNAUTHORIZED]).toMatchObject({
+            expect(responses[HttpStatus.UNAUTHORIZED]).toEqual({
                 description: 'Unauthorized',
-            });
-            expect(responses[HttpStatus.UNAUTHORIZED]!.content).toEqual({
-                'application/json': {
-                    schema: { $ref: '#/components/schemas/ResponseError' },
-                    examples: {
-                        'apiKey.error.required': {
-                            $ref: '#/components/examples/apiKey.error.required',
+                standardSchema: ResponseErrorSchema,
+                examples: {
+                    'apiKey.error.required': {
+                        summary: '11 — apiKey.error.required',
+                        value: {
+                            statusCode: 11,
+                            statusCodeKey: 'required',
+                            module: 'apiKey',
+                            message: 'apiKey.error.required',
                         },
-                        'apiKey.error.invalid': {
-                            $ref: '#/components/examples/apiKey.error.invalid',
+                    },
+                    'apiKey.error.invalid': {
+                        summary: '12 — apiKey.error.invalid',
+                        value: {
+                            statusCode: 12,
+                            statusCodeKey: 'invalid',
+                            module: 'apiKey',
+                            message: 'apiKey.error.invalid',
                         },
                     },
                 },
             });
-            expect(responses[HttpStatus.NOT_FOUND]).toMatchObject({
+            expect(responses[HttpStatus.NOT_FOUND]).toEqual({
                 description: 'Not Found',
-            });
-            expect(responses[HttpStatus.NOT_FOUND]!.content).toEqual({
-                'application/json': {
-                    schema: { $ref: '#/components/schemas/ResponseError' },
-                    examples: {
-                        'user.error.notFound': {
-                            $ref: '#/components/examples/user.error.notFound',
+                standardSchema: ResponseErrorSchema,
+                examples: {
+                    'user.error.notFound': {
+                        summary: '13 — user.error.notFound',
+                        value: {
+                            statusCode: 13,
+                            statusCodeKey: 'notFound',
+                            module: 'user',
+                            message: 'user.error.notFound',
                         },
                     },
                 },
             });
+        });
+
+        it('adds the errors sample of a validation entry to its example', () => {
+            const descriptor: IMethodDescriptor = { value: vi.fn() };
+            const errors = [
+                { key: 'tooSmall', property: 'email', message: 'too short' },
+            ];
+
+            DocErrors({
+                httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
+                module: 'request',
+                statusCode: 14,
+                statusCodeKey: 'validation',
+                messagePath: 'request.error.sample',
+                errors,
+            })({}, 'exampleMethod', descriptor);
+            Doc()({}, 'exampleMethod', descriptor);
+
+            const responses = Reflect.getMetadata(
+                ApiResponseMetaKey,
+                descriptor.value
+            ) as Record<
+                number,
+                { examples: Record<string, { value: { errors?: unknown } }> }
+            >;
+            expect(
+                responses[HttpStatus.UNPROCESSABLE_ENTITY]!.examples[
+                    'request.error.sample'
+                ]!.value.errors
+            ).toEqual(errors);
         });
 
         it.each([

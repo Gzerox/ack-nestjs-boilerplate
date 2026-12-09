@@ -13,17 +13,13 @@ import type {
 } from '@common/doc/interfaces/doc.interface';
 import { EnumMessageLanguage } from '@common/message/enums/message.enum';
 import {
-    DocErrorSchemaRef,
-    DocExampleRefPrefix,
     DocGlobalErrors,
     DocResponseEntryMetaKey,
     DocSecurityMetaKey,
 } from '@common/doc/constants/doc.constant';
 import { faker } from '@faker-js/faker';
-import {
-    EnumRequestContentType,
-    EnumRequestHeader,
-} from '@common/request/enums/request.enum';
+import { EnumRequestHeader } from '@common/request/enums/request.enum';
+import { ResponseErrorSchema } from '@common/response/dtos/response.error.dto';
 
 /** @public */
 export function DocErrors(...entries: IDocResponseEntry[]): MethodDecorator {
@@ -98,19 +94,28 @@ export function Doc(options?: IDocOptions): MethodDecorator {
             ApiResponse({
                 status: httpStatus,
                 description: STATUS_CODES[httpStatus]!,
-                content: {
-                    [EnumRequestContentType.json]: {
-                        schema: { $ref: DocErrorSchemaRef },
-                        examples: Object.fromEntries(
-                            statusEntries.map(({ messagePath }) => [
-                                messagePath,
-                                {
-                                    $ref: `${DocExampleRefPrefix}${messagePath}`,
+                standardSchema: ResponseErrorSchema,
+                examples: Object.fromEntries(
+                    statusEntries.map(entry => {
+                        const sampleErrors = entry.errors ?? null;
+
+                        return [
+                            entry.messagePath,
+                            {
+                                summary: `${entry.statusCode} — ${entry.messagePath}`,
+                                value: {
+                                    statusCode: entry.statusCode,
+                                    statusCodeKey: entry.statusCodeKey,
+                                    module: entry.module,
+                                    message: entry.messagePath,
+                                    ...(sampleErrors !== null && {
+                                        errors: sampleErrors,
+                                    }),
                                 },
-                            ])
-                        ),
-                    },
-                },
+                            },
+                        ];
+                    })
+                ),
             })(target, propertyKey, descriptor);
         }
     };

@@ -36,9 +36,9 @@ flowchart TB
     ROUTE["Route decorators<br/>Doc, Response, Protected, FileUpload"] --> META["Swagger metadata"]
     ROUTE --> RECORD["Recorded errors and schemes<br/>DocErrors, DocSecurity"]
     SCHEMA["zod schemas<br/>@Body, @Query, @Param"] --> ZO["zod-openapi"]
-    RECORD --> SVC["DocService<br/>error examples, ResponseError schema"]
-    SVC --> DOC["SwaggerModule<br/>src/swagger.ts"]
-    META --> DOC
+    RECORD --> WRITE["Doc<br/>error responses, examples, security"]
+    WRITE --> META
+    META --> DOC["SwaggerModule<br/>src/swagger.ts"]
     ZO --> DOC
     DOC --> UI["Swagger UI<br/>/docs"]
     DOC --> JSON["JSON<br/>/docs/json"]
@@ -108,8 +108,7 @@ One error has one source, decided by where its exception lives and what raises i
 - `DocGlobalErrors` holds the failures any route can answer: the unknown error, the request timeout, the validation error, the rate limit, the helper encryption errors, the missing schema and context errors, and the 503 answers of the kits (Redis, database, AWS) (`src/common/doc/constants/doc.constant.ts`).
 - A decorator that mounts a different guard per argument takes one constant per branch.
 - A `@Global()` module changes nothing here: its errors reach the document through a guard that gates them or through `DocErrors`.
-- Every error response references the one `ResponseError` schema (`$ref`) and links one example per message path, so the document shows each code of that status. Entries repeated across decorators are merged by `httpStatus`, `statusCode`, and message path. The response description is the HTTP reason phrase.
-- `DocService.getErrorComponents()` (`src/common/doc/services/doc.service.ts`) reads the entries recorded on every route and returns the examples, keyed by message path with a complete error body each, and the `ResponseError` schemas. `src/swagger.ts` adds both to `document.components`.
+- Every error response references the one `ResponseError` schema and carries one inline example per message path, so the document shows each code of that status. An example holds the entry's `statusCode`, `statusCodeKey`, `module`, message path, and `errors` where the entry has them. Entries repeated across decorators are merged by `httpStatus`, `statusCode`, and message path. The response description is the HTTP reason phrase.
 - A `*Protected` decorator publishes the errors of the guard it mounts, the guard-missing exception included: the exception that guard throws when a guard below it stored nothing, such as `WorkspaceGuardMissingException`. A decorator does not inspect the other guards on the route.
 
 ## Zod to OpenAPI

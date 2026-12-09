@@ -1,43 +1,50 @@
 import { z } from 'zod';
 import { EnumMessageLanguage } from '@common/message/enums/message.enum';
-import { ResponseMetadataExample } from '@common/response/constants/response.constant';
 
 /** @public */
 export const ResponseMetadataSchema = z
     .object({
         language: z.enum(EnumMessageLanguage).meta({
             description: 'Language of the response message',
-            example: ResponseMetadataExample.language,
+            example: EnumMessageLanguage.en,
         }),
         timestamp: z.iso.datetime({ offset: true }).meta({
             description: 'Timestamp of the response as an ISO-8601 string',
-            example: ResponseMetadataExample.timestamp,
+            example: '2022-08-10T14:22:17.231+07:00',
         }),
         timezone: z.string().meta({
             description: 'Timezone of the response',
-            example: ResponseMetadataExample.timezone,
+            example: 'Asia/Jakarta',
         }),
         version: z.string().meta({
             description: 'Version of the API',
-            example: ResponseMetadataExample.version,
+            example: '1',
         }),
         repoVersion: z.string().meta({
             description: 'Repository version of the application',
-            example: ResponseMetadataExample.repoVersion,
+            example: '1.0.0',
         }),
         requestId: z.string().nullable().meta({
             description: 'Unique ID of this request',
-            example: ResponseMetadataExample.requestId,
+            example: '01966c9a-2b8d-7000-a957-4e1c1de0c8f7',
         }),
         correlationId: z.string().nullable().meta({
             description: 'Correlation ID for distributed tracing',
-            example: ResponseMetadataExample.correlationId,
+            example: '01966c9a-2b8d-7000-a957-4e1c1de0c8f7',
         }),
     })
     .meta({
         id: 'ResponseMetadata',
         description: 'Contain metadata about API',
-        example: ResponseMetadataExample,
+        example: {
+            language: EnumMessageLanguage.en,
+            timestamp: '2022-08-10T14:22:17.231+07:00',
+            timezone: 'Asia/Jakarta',
+            version: '1',
+            repoVersion: '1.0.0',
+            requestId: '01966c9a-2b8d-7000-a957-4e1c1de0c8f7',
+            correlationId: '01966c9a-2b8d-7000-a957-4e1c1de0c8f7',
+        },
     });
 
 /** @public */

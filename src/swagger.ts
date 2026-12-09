@@ -7,7 +7,6 @@ import { createSchema } from 'zod-openapi';
 import { z } from 'zod';
 import helmet from 'helmet';
 import { EnumAppEnvironment } from '@app/enums/app.enum';
-import { DocService } from '@common/doc/services/doc.service';
 import { RequestHelmetCspDocDirectives } from '@common/request/constants/request.constant';
 import { MessageService } from '@common/message/services/message.service';
 import {
@@ -19,7 +18,6 @@ import { EnumAuthDocSecurityName } from '@modules/auth/enums/auth.enum';
 export default async function (app: NestApplication): Promise<void> {
     const configService = app.get(ConfigService);
     const messageService = app.get(MessageService);
-    const docService = app.get(DocService);
 
     const env: string = configService.get<string>('app.env')!;
     const appName: string = configService.get<string>('app.name')!;
@@ -72,12 +70,6 @@ export default async function (app: NestApplication): Promise<void> {
             standardSchemaConverter: (schema, { schemaType }) =>
                 createSchema(schema as z.core.$ZodType, { io: schemaType }),
         });
-        const { schemas, examples } = docService.getErrorComponents();
-        document.components = {
-            ...document.components,
-            schemas: { ...document.components?.schemas, ...schemas },
-            examples,
-        };
 
         try {
             mkdirSync('generated', { recursive: true });

@@ -88,7 +88,7 @@ This guide shows how to document a route and read the generated OpenAPI document
     ];
     ```
 
-    The document links one example per message path, so the entry's fields make up the example body.
+    Each error response carries one example per message path, built from the entry's fields.
 
 7. Publish an error that only one flow raises with the `errors` option of `@Doc`, which takes the same `IDocResponseEntry` entries as the constant above: `@Doc({ summary: '...', errors: [entry] })`. Use it only for an error the document must show and no decorator publishes. No route of the checkout uses the option.
 8. Describe each field of a schema with `.meta({ description, example })`. The document builds from the schemas, so a field with no `.meta` shows no description. This is one field of the role response schema (`src/modules/role/dtos/role.dto.ts`):

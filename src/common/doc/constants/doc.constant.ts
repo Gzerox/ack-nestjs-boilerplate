@@ -14,12 +14,6 @@ export const DocResponseEntryMetaKey = 'DocResponseEntryMetaKey';
 export const DocSecurityMetaKey = 'DocSecurityMetaKey';
 
 /** @public */
-export const DocErrorSchemaRef = '#/components/schemas/ResponseError';
-
-/** @public */
-export const DocExampleRefPrefix = '#/components/examples/';
-
-/** @public */
 export const DocGlobalErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,

@@ -61,7 +61,7 @@ This guide shows how to document a route and read the generated OpenAPI document
     The decorators between the response decorator and the HTTP method sit from the term policy at the top to the API key at the bottom, and run in the opposite order. A `@Post` that returns 200 adds `@HttpCode(HttpStatus.OK)` above the method decorator, and an upload route adds its `FileUpload*` decorator and `@RequestTimeout` there too. The order of the guards and what each one checks: [Authorization][ref-doc-authorization].
 
 3. On a list route, add a `description` that names the sort presets, their order, and the default one, as the excerpt above does.
-4. Add each guard or credential as its own `*Protected` decorator. Each one publishes the errors of its guard, so the controller passes no error list.
+4. Add each guard or credential as its own `*Protected` decorator. Each one records the errors of its guard, and a credential decorator records its security scheme, so the controller passes no error list. `@Doc` runs last and writes one response per error status plus one security requirement holding every recorded scheme, so a route behind an API key and a token requires both.
 5. Publish the errors of a new decorator in the module that owns it. Declare an `IDocResponseEntry[]` constant named `<Decorator>DocErrors` in the module's `constants/<module>.constant.ts`, and spread it into `DocErrors` inside the decorator. This is the role decorator (`src/modules/role/decorators/role.decorator.ts`):
 
     ```typescript
@@ -72,18 +72,23 @@ This guide shows how to document a route and read the generated OpenAPI document
     );
     ```
 
-6. Declare each entry with the HTTP status, the application status code, and the message path (`src/modules/role/constants/role.constant.ts`):
+6. Declare each entry with the HTTP status, the module, the application status code and its key, and the message path (`src/modules/role/constants/role.constant.ts`):
 
     ```typescript
     export const RoleProtectedDocErrors: IDocResponseEntry[] = [
         {
             httpStatus: HttpStatus.FORBIDDEN,
+            module: 'role',
             statusCode: EnumRoleStatusCodeError.forbidden,
+            statusCodeKey:
+                EnumRoleStatusCodeError[EnumRoleStatusCodeError.forbidden],
             messagePath: 'role.error.forbidden',
         },
         // ...
     ];
     ```
+
+    The document links one example per message path, so the entry's fields make up the example body.
 
 7. Publish an error that only one flow raises with the `errors` option of `@Doc`, which takes the same `IDocResponseEntry` entries as the constant above: `@Doc({ summary: '...', errors: [entry] })`. Use it only for an error the document must show and no decorator publishes. No route of the checkout uses the option.
 8. Describe each field of a schema with `.meta({ description, example })`. The document builds from the schemas, so a field with no `.meta` shows no description. This is one field of the role response schema (`src/modules/role/dtos/role.dto.ts`):
@@ -105,7 +110,7 @@ This guide shows how to document a route and read the generated OpenAPI document
     pnpm start:dev
     ```
 
-2. Open the Swagger UI at `http://localhost:3000/docs`, find the route, and check its summary, its parameters, its success response, and its error responses.
+2. Open the Swagger UI at `http://localhost:3000/docs`, find the route, and check its summary, its parameters, its success response, and its error responses. Each error response shows the `ResponseError` schema and one example per message path, and a route behind two credentials lists both in its security requirement.
 3. Fetch the same document as JSON from `/docs/json`:
 
     ```bash

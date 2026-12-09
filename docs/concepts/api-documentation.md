@@ -60,7 +60,7 @@ OpenAPI rides on the decorators a route already needs, so a route has no separat
 - `@Doc` is the first decorator on every route, so it runs last and sees every recorded entry and scheme. It writes one response per error status and one security requirement.
 - `@Response` and `@ResponsePagination` write the success response through `DocSuccess` and record the errors of their own interceptor. `@ResponseFile` writes its own binary response of the file's media type.
 - Each `*Protected` decorator records the errors of the guard it mounts, and a decorator that reads a credential also records its security scheme.
-- `WorkspaceProtected` documents the required `x-workspace-id` header. `FeatureFlagProtected` documents the optional `x-anonymous-id` header only on a route with no access token.
+- `WorkspaceProtected` documents the required `x-workspace-id` header.
 - `FileUploadSingle`, `FileUploadMultiple`, and `FileUploadMultipleFields` publish the multipart body and the upload errors.
 
 An entry holds the `httpStatus`, the `module`, the application `statusCode` and its `statusCodeKey`, the message path, and optional validation `errors` for the example body (`src/common/doc/interfaces/doc.interface.ts`). Every set of entries is a data constant named `<Decorator>DocErrors`, in the `constants/` folder of its owner.

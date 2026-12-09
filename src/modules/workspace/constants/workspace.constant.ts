@@ -1,6 +1,6 @@
 import { Prisma } from '@generated/prisma-client/client';
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumWorkspaceStatusCodeError } from '@modules/workspace/enums/workspace.status-code.enum';
 import { EnumUserStatusCodeError } from '@modules/user/enums/user.status-code.enum';
 import {
@@ -94,7 +94,7 @@ export const WorkspaceInviteUserListSelect = {
 } satisfies Prisma.WorkspaceInviteSelect;
 
 /** @public */
-export const WorkspaceProtectedDocErrors: IDocResponseEntry[] = [
+export const WorkspaceProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.BAD_REQUEST,
         module: 'workspace',
@@ -134,7 +134,7 @@ export const WorkspaceProtectedDocErrors: IDocResponseEntry[] = [
 ];
 
 /** @public */
-export const WorkspaceRoleProtectedDocErrors: IDocResponseEntry[] = [
+export const WorkspaceRoleProtectedDocErrors: IDocErrorEntry[] = [
     ...WorkspaceProtectedDocErrors,
     {
         httpStatus: HttpStatus.FORBIDDEN,

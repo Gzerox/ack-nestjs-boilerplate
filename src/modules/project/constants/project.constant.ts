@@ -1,7 +1,7 @@
 import { EnumWorkspaceMemberRole } from '@generated/prisma-client/client';
 import type { Prisma } from '@generated/prisma-client/client';
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumProjectStatusCodeError } from '@modules/project/enums/project.status-code.enum';
 import { EnumWorkspaceStatusCodeError } from '@modules/workspace/enums/workspace.status-code.enum';
 import { UserMemberSelect } from '@modules/user/constants/user.constant';
@@ -29,7 +29,7 @@ export const ProjectBypassRoles: ReadonlySet<EnumWorkspaceMemberRole> = new Set(
 );
 
 /** @public */
-export const ProjectProtectedDocErrors: IDocResponseEntry[] = [
+export const ProjectProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.NOT_FOUND,
         module: 'project',
@@ -61,7 +61,7 @@ export const ProjectProtectedDocErrors: IDocResponseEntry[] = [
 ];
 
 /** @public */
-export const ProjectRoleProtectedDocErrors: IDocResponseEntry[] = [
+export const ProjectRoleProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.NOT_FOUND,
         module: 'project',

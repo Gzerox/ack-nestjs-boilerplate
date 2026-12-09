@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumTermPolicyType } from '@generated/prisma-client/client';
 import type { Prisma } from '@generated/prisma-client/client';
 import { UserRefSelect } from '@modules/user/constants/user.constant';
@@ -35,7 +35,7 @@ export const TermPolicyAcceptanceInclude = {
 } satisfies Prisma.TermPolicyUserAcceptanceInclude;
 
 /** @public */
-export const TermPolicyAcceptanceProtectedDocErrors: IDocResponseEntry[] = [
+export const TermPolicyAcceptanceProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.FORBIDDEN,
         module: 'termPolicy',

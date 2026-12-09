@@ -7,8 +7,8 @@ import {
     ApiSecurity,
 } from '@nestjs/swagger';
 import type {
+    IDocErrorEntry,
     IDocOptions,
-    IDocResponseEntry,
     IDocSuccessOptions,
 } from '@common/doc/interfaces/doc.interface';
 import { EnumMessageLanguage } from '@common/message/enums/message.enum';
@@ -22,12 +22,12 @@ import { EnumRequestHeader } from '@common/request/enums/request.enum';
 import { ResponseErrorSchema } from '@common/response/dtos/response.error.dto';
 
 /** @public */
-export function DocErrors(...entries: IDocResponseEntry[]): MethodDecorator {
+export function DocErrors(...entries: IDocErrorEntry[]): MethodDecorator {
     return (_target, _propertyKey, descriptor): void => {
         const method = descriptor.value as object;
         const stored =
             (Reflect.getMetadata(DocResponseEntryMetaKey, method) as
-                IDocResponseEntry[] | undefined) ?? [];
+                IDocErrorEntry[] | undefined) ?? [];
         const recorded = new Map(
             [...stored, ...entries].map(entry => [
                 `${entry.httpStatus}:${entry.statusCode}:${entry.messagePath}`,
@@ -87,7 +87,7 @@ export function Doc(options?: IDocOptions): MethodDecorator {
         const entries = Reflect.getMetadata(
             DocResponseEntryMetaKey,
             descriptor.value as object
-        ) as IDocResponseEntry[];
+        ) as IDocErrorEntry[];
         const entriesByStatus = Map.groupBy(entries, entry => entry.httpStatus);
 
         for (const [httpStatus, statusEntries] of entriesByStatus) {
@@ -96,25 +96,18 @@ export function Doc(options?: IDocOptions): MethodDecorator {
                 description: STATUS_CODES[httpStatus]!,
                 standardSchema: ResponseErrorSchema,
                 examples: Object.fromEntries(
-                    statusEntries.map(entry => {
-                        const sampleErrors = entry.errors ?? null;
-
-                        return [
-                            entry.messagePath,
-                            {
-                                summary: `${entry.statusCode} — ${entry.messagePath}`,
-                                value: {
-                                    statusCode: entry.statusCode,
-                                    statusCodeKey: entry.statusCodeKey,
-                                    module: entry.module,
-                                    message: entry.messagePath,
-                                    ...(sampleErrors !== null && {
-                                        errors: sampleErrors,
-                                    }),
-                                },
+                    statusEntries.map(entry => [
+                        entry.messagePath,
+                        {
+                            summary: `${entry.statusCode} — ${entry.messagePath}`,
+                            value: {
+                                statusCode: entry.statusCode,
+                                statusCodeKey: entry.statusCodeKey,
+                                module: entry.module,
+                                message: entry.messagePath,
                             },
-                        ];
-                    })
+                        },
+                    ])
                 ),
             })(target, propertyKey, descriptor);
         }

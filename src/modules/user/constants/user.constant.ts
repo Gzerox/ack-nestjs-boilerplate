@@ -1,6 +1,6 @@
 import { EnumActivityLogAction, Prisma } from '@generated/prisma-client/client';
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumUserStatusCodeError } from '@modules/user/enums/user.status-code.enum';
 import { EnumAuthStatusCodeError } from '@modules/auth/enums/auth.status-code.enum';
 import { RoleWithPoliciesInclude } from '@modules/role/constants/role.constant';
@@ -171,7 +171,7 @@ export const UserLoginAnalyticActions: EnumActivityLogAction[] = [
 ];
 
 /** @public */
-export const UserProtectedDocErrors: IDocResponseEntry[] = [
+export const UserProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
         module: 'user',

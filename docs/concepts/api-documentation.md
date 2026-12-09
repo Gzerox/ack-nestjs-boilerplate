@@ -55,7 +55,7 @@ flowchart TB
 OpenAPI rides on the decorators a route already needs, so a route has no separate documentation file.
 
 - `@Doc` is the one decorator a controller method adds for documentation. Its options are `summary`, `description`, `operation` (the operation id), `deprecated`, and `errors`. It also sets the three optional inbound headers (`x-custom-lang`, `x-request-id`, and `x-correlation-id`) and the global kit errors.
-- `DocErrors` takes `IDocResponseEntry` entries and records them on the method. Kit decorators call it with their own constants, and a controller calls it for none.
+- `DocErrors` takes `IDocErrorEntry` entries and records them on the method. Kit decorators call it with their own constants, and a controller calls it for none.
 - `DocSecurity` records the name of a security scheme on the method.
 - `@Doc` is the first decorator on every route, so it runs last and sees every recorded entry and scheme. It writes one response per error status and one security requirement.
 - `@Response` and `@ResponsePagination` write the success response through `DocSuccess` and record the errors of their own interceptor. `@ResponseFile` writes its own binary response of the file's media type.
@@ -63,18 +63,17 @@ OpenAPI rides on the decorators a route already needs, so a route has no separat
 - `WorkspaceProtected` documents the required `x-workspace-id` header.
 - `FileUploadSingle`, `FileUploadMultiple`, and `FileUploadMultipleFields` publish the multipart body and the upload errors.
 
-An entry holds the `httpStatus`, the `module`, the application `statusCode` and its `statusCodeKey`, the message path, and optional validation `errors` for the example body (`src/common/doc/interfaces/doc.interface.ts`). Every set of entries is a data constant named `<Decorator>DocErrors`, in the `constants/` folder of its owner.
+An entry holds the `httpStatus`, the `module`, the application `statusCode` and its `statusCodeKey`, and the message path (`src/common/doc/interfaces/doc.interface.ts`). Every set of entries is a data constant named `<Decorator>DocErrors`, in the `constants/` folder of its owner.
 
 This is the entry shape (`src/common/doc/interfaces/doc.interface.ts`):
 
 ```typescript
-export interface IDocResponseEntry {
+export interface IDocErrorEntry {
     httpStatus: HttpStatus;
     module: string;
     statusCode: number;
     statusCodeKey: string;
     messagePath: string;
-    errors?: MessageValidationErrorDto[] | MessageValidationImportErrorDto[];
 }
 ```
 

@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { Prisma } from '@generated/prisma-client/client';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumApiKeyStatusCodeError } from '@modules/api-key/enums/api-key.status-code.enum';
 
 /** @public */
@@ -31,7 +31,7 @@ export const ApiKeySelect = {
 export const ApiKeyHeaderName = 'x-api-key';
 
 /** @public */
-export const ApiKeySystemProtectedDocErrors: IDocResponseEntry[] = [
+export const ApiKeySystemProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
         module: 'apiKey',
@@ -79,7 +79,7 @@ export const ApiKeySystemProtectedDocErrors: IDocResponseEntry[] = [
 ];
 
 /** @public */
-export const ApiKeyProtectedDocErrors: IDocResponseEntry[] = [
+export const ApiKeyProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
         module: 'apiKey',

@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumAuthStatusCodeError } from '@modules/auth/enums/auth.status-code.enum';
 import { EnumSessionStatusCodeError } from '@modules/session/enums/session.status-code.enum';
 
@@ -37,7 +37,7 @@ export const AuthGoogleCertificateErrorPrefix =
     'Failed to retrieve verification certificates';
 
 /** @public */
-export const AuthJwtAccessProtectedDocErrors: IDocResponseEntry[] = [
+export const AuthJwtAccessProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
         module: 'auth',
@@ -69,7 +69,7 @@ export const AuthJwtAccessProtectedDocErrors: IDocResponseEntry[] = [
 ];
 
 /** @public */
-export const AuthJwtRefreshProtectedDocErrors: IDocResponseEntry[] = [
+export const AuthJwtRefreshProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
         module: 'auth',
@@ -93,7 +93,7 @@ export const AuthJwtRefreshProtectedDocErrors: IDocResponseEntry[] = [
 ];
 
 /** @public */
-export const AuthSocialGoogleProtectedDocErrors: IDocResponseEntry[] = [
+export const AuthSocialGoogleProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
         module: 'auth',
@@ -145,7 +145,7 @@ export const AuthSocialGoogleProtectedDocErrors: IDocResponseEntry[] = [
 ];
 
 /** @public */
-export const AuthSocialGithubProtectedDocErrors: IDocResponseEntry[] = [
+export const AuthSocialGithubProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
         module: 'auth',

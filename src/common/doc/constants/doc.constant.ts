@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumAppStatusCodeError } from '@app/enums/app.status-code.enum';
 import { EnumAwsStatusCodeError } from '@common/aws/enums/aws.status-code.enum';
 import { EnumDatabaseStatusCodeError } from '@common/database/enums/database.status-code.enum';
@@ -14,7 +14,7 @@ export const DocResponseEntryMetaKey = 'DocResponseEntryMetaKey';
 export const DocSecurityMetaKey = 'DocSecurityMetaKey';
 
 /** @public */
-export const DocGlobalErrors: IDocResponseEntry[] = [
+export const DocGlobalErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
         module: 'app',
@@ -37,13 +37,6 @@ export const DocGlobalErrors: IDocResponseEntry[] = [
         statusCodeKey:
             EnumRequestStatusCodeError[EnumRequestStatusCodeError.validation],
         messagePath: 'request.error.validation',
-        errors: [
-            {
-                key: 'tooSmall',
-                property: 'email',
-                message: 'email is shorter than the minimum length allowed.',
-            },
-        ],
     },
     {
         httpStatus: HttpStatus.TOO_MANY_REQUESTS,

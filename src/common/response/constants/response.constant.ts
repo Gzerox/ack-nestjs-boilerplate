@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumFileExtensionDocument } from '@common/file/enums/file.enum';
 import { EnumFileStatusCodeError } from '@common/file/enums/file.status-code.enum';
 import { EnumPaginationStatusCodeError } from '@common/pagination/enums/pagination.status-code.enum';
@@ -19,7 +19,7 @@ export const ResponseFileMediaTypes: IResponseFileMediaTypes = {
 };
 
 /** @public */
-export const ResponseDocErrors: IDocResponseEntry[] = [
+export const ResponseDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
         module: 'response',
@@ -33,7 +33,7 @@ export const ResponseDocErrors: IDocResponseEntry[] = [
 ];
 
 /** @public */
-export const ResponsePaginationDocErrors: IDocResponseEntry[] = [
+export const ResponsePaginationDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
         module: 'pagination',
@@ -187,7 +187,7 @@ export const ResponsePaginationDocErrors: IDocResponseEntry[] = [
 ];
 
 /** @public */
-export const ResponseFileDocErrors: IDocResponseEntry[] = [
+export const ResponseFileDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
         module: 'file',

@@ -23,7 +23,7 @@ import { EnumUserStatusCodeError } from '@modules/user/enums/user.status-code.en
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { EnumWorkspaceMemberRole } from '@generated/prisma-client/client';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { WorkspaceGuard } from '@modules/workspace/guards/workspace.guard';
 
 describe('workspace.decorator', () => {
@@ -79,7 +79,7 @@ describe('workspace.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 headerMissing,
                 notFound,
@@ -124,7 +124,7 @@ describe('workspace.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 headerMissing,
                 notFound,

@@ -20,7 +20,7 @@ import {
 import { EnumUserStatusCodeError } from '@modules/user/enums/user.status-code.enum';
 import { EnumAuthStatusCodeError } from '@modules/auth/enums/auth.status-code.enum';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { UserGuard } from '@modules/user/guards/user.guard';
 
@@ -64,7 +64,7 @@ describe('user.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,

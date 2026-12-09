@@ -16,7 +16,7 @@ import {
 } from '@test/unit/helpers/test.unit.request.helper';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumAuthStatusCodeError } from '@modules/auth/enums/auth.status-code.enum';
 import { AuthSocialGithubGuard } from '@modules/auth/guards/social/auth.social.github.guard';
 import { AuthSocialGoogleGuard } from '@modules/auth/guards/social/auth.social.google.guard';
@@ -46,7 +46,7 @@ describe('auth.social.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
@@ -120,7 +120,7 @@ describe('auth.social.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,

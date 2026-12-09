@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import type { Prisma } from '@generated/prisma-client/client';
 import { EnumRoleType } from '@generated/prisma-client/client';
 import { EnumRoleStatusCodeError } from '@modules/role/enums/role.status-code.enum';
@@ -40,7 +40,7 @@ export const RoleRank: IRoleRank = {
 };
 
 /** @public */
-export const RoleProtectedDocErrors: IDocResponseEntry[] = [
+export const RoleProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.FORBIDDEN,
         module: 'role',

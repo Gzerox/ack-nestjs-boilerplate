@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumPolicyStatusCodeError } from '@modules/policy/enums/policy.status-code.enum';
 import { EnumUserStatusCodeError } from '@modules/user/enums/user.status-code.enum';
 
@@ -10,7 +10,7 @@ export const PolicyRequiredMetaKey = 'PolicyRequiredMetaKey';
 export const PolicyStoreKey = 'PolicyStoreKey';
 
 /** @public */
-export const PolicyProtectedDocErrors: IDocResponseEntry[] = [
+export const PolicyProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.FORBIDDEN,
         module: 'policy',

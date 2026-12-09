@@ -11,7 +11,7 @@ import {
     DocSecurity,
     DocSuccess,
 } from '@common/doc/decorators/doc.decorator';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import {
     DocResponseEntryMetaKey,
     DocSecurityMetaKey,
@@ -36,20 +36,20 @@ interface IMethodDescriptor {
 }
 
 describe('doc.decorator', () => {
-    const required: IDocResponseEntry = {
+    const required: IDocErrorEntry = {
         httpStatus: HttpStatus.UNAUTHORIZED,
         module: 'apiKey',
         statusCode: 11,
         statusCodeKey: 'required',
         messagePath: 'apiKey.error.required',
     };
-    const invalid: IDocResponseEntry = {
+    const invalid: IDocErrorEntry = {
         ...required,
         statusCode: 12,
         statusCodeKey: 'invalid',
         messagePath: 'apiKey.error.invalid',
     };
-    const notFound: IDocResponseEntry = {
+    const notFound: IDocErrorEntry = {
         httpStatus: HttpStatus.NOT_FOUND,
         module: 'user',
         statusCode: 13,
@@ -166,7 +166,7 @@ describe('doc.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored.length).toBeGreaterThan(1);
         });
 
@@ -226,20 +226,9 @@ describe('doc.decorator', () => {
             });
         });
 
-        it('adds the errors sample of a validation entry to its example', () => {
+        it('writes the validation example with no errors sample', () => {
             const descriptor: IMethodDescriptor = { value: vi.fn() };
-            const errors = [
-                { key: 'tooSmall', property: 'email', message: 'too short' },
-            ];
 
-            DocErrors({
-                httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
-                module: 'request',
-                statusCode: 14,
-                statusCodeKey: 'validation',
-                messagePath: 'request.error.sample',
-                errors,
-            })({}, 'exampleMethod', descriptor);
             Doc()({}, 'exampleMethod', descriptor);
 
             const responses = Reflect.getMetadata(
@@ -247,13 +236,18 @@ describe('doc.decorator', () => {
                 descriptor.value
             ) as Record<
                 number,
-                { examples: Record<string, { value: { errors?: unknown } }> }
+                { examples: Record<string, { value: unknown }> }
             >;
             expect(
                 responses[HttpStatus.UNPROCESSABLE_ENTITY]!.examples[
-                    'request.error.sample'
-                ]!.value.errors
-            ).toEqual(errors);
+                    'request.error.validation'
+                ]!.value
+            ).toEqual({
+                statusCode: EnumRequestStatusCodeError.validation,
+                statusCodeKey: 'validation',
+                module: 'request',
+                message: 'request.error.validation',
+            });
         });
 
         it.each([
@@ -358,7 +352,7 @@ describe('doc.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored.slice(-2)).toEqual([required, notFound]);
 
             const responses = Reflect.getMetadata(

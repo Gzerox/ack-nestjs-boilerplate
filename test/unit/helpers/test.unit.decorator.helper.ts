@@ -3,7 +3,7 @@ import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
 import { DECORATORS } from '@nestjs/swagger';
 import type { z } from 'zod';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 
 export function buildDecoratorTarget(value: object): {
     target: object;
@@ -39,11 +39,11 @@ export function getParamDecoratorFactory(
     return paramMetadata!.factory;
 }
 
-export function getDocResponseEntries(subject: object): IDocResponseEntry[] {
+export function getDocResponseEntries(subject: object): IDocErrorEntry[] {
     return Reflect.getMetadata(
         DocResponseEntryMetaKey,
         subject
-    ) as IDocResponseEntry[];
+    ) as IDocErrorEntry[];
 }
 
 export function getSuccessResponse(

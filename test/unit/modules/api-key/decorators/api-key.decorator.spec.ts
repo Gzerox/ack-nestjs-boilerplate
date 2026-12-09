@@ -22,7 +22,7 @@ import {
     DocResponseEntryMetaKey,
     DocSecurityMetaKey,
 } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { EnumApiKeyType } from '@generated/prisma-client/client';
 import { ApiKeyXApiKeyGuard } from '@modules/api-key/guards/x-api-key/api-key.x-api-key.guard';
@@ -56,7 +56,7 @@ describe('api-key.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
@@ -124,7 +124,7 @@ describe('api-key.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,

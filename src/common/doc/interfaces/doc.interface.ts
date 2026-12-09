@@ -1,7 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
 import { z } from 'zod';
-import type { MessageValidationErrorDto } from '@common/message/dtos/message.validation-error.dto';
-import type { MessageValidationImportErrorDto } from '@common/message/dtos/message.validation-import-error.dto';
 
 /** @public */
 export interface IDocOptions {
@@ -9,17 +7,16 @@ export interface IDocOptions {
     operation?: string;
     deprecated?: boolean;
     description?: string;
-    errors?: IDocResponseEntry[];
+    errors?: IDocErrorEntry[];
 }
 
 /** @public */
-export interface IDocResponseEntry {
+export interface IDocErrorEntry {
     httpStatus: HttpStatus;
     module: string;
     statusCode: number;
     statusCodeKey: string;
     messagePath: string;
-    errors?: MessageValidationErrorDto[] | MessageValidationImportErrorDto[];
 }
 
 /** @public */

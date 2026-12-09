@@ -28,7 +28,7 @@ import {
 import { RequestEnvProtectedEmptyException } from '@common/request/exceptions/request.env-protected-empty.exception';
 import { HttpStatus } from '@nestjs/common';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumRequestStatusCodeError } from '@common/request/enums/request.status-code.enum';
 
 describe('request.decorator', () => {
@@ -88,7 +88,7 @@ describe('request.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 {
                     httpStatus: HttpStatus.NOT_FOUND,

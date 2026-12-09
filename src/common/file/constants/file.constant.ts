@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import bytes from 'bytes';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumFileStatusCodeError } from '@common/file/enums/file.status-code.enum';
 
 /** @public */
@@ -13,7 +13,7 @@ export const FileMaxMultiple: number = 3;
 export const FileSniffSizeInBytes: number = 4100;
 
 /** @public */
-export const FileUploadDocErrors: IDocResponseEntry[] = [
+export const FileUploadDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNSUPPORTED_MEDIA_TYPE,
         module: 'file',
@@ -77,7 +77,7 @@ export const FileUploadDocErrors: IDocResponseEntry[] = [
 ];
 
 /** @public */
-export const FileImportDocErrors: IDocResponseEntry[] = [
+export const FileImportDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
         module: 'file',
@@ -85,19 +85,6 @@ export const FileImportDocErrors: IDocResponseEntry[] = [
         statusCodeKey:
             EnumFileStatusCodeError[EnumFileStatusCodeError.importInvalid],
         messagePath: 'file.error.importInvalid',
-        errors: [
-            {
-                row: 3,
-                errors: [
-                    {
-                        key: 'tooSmall',
-                        property: 'email',
-                        message:
-                            'email is shorter than the minimum length allowed.',
-                    },
-                ],
-            },
-        ],
     },
     {
         httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,

@@ -8,7 +8,7 @@ import {
     EnumPolicySubject,
 } from '@generated/prisma-client/client';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { PolicyRequiredMetaKey } from '@modules/policy/constants/policy.constant';
 import { PolicyProtected } from '@modules/policy/decorators/policy.decorator';
 import { PolicyGuard } from '@modules/policy/guards/policy.guard';
@@ -38,7 +38,7 @@ describe('policy.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 {
                     httpStatus: HttpStatus.FORBIDDEN,

@@ -62,7 +62,7 @@ This guide shows how to document a route and read the generated OpenAPI document
 
 3. On a list route, add a `description` that names the sort presets, their order, and the default one, as the excerpt above does.
 4. Add each guard or credential as its own `*Protected` decorator. Each one records the errors of its guard, and a credential decorator records its security scheme, so the controller passes no error list. `@Doc` runs last and writes one response per error status plus one security requirement holding every recorded scheme, so a route behind an API key and a token requires both.
-5. Publish the errors of a new decorator in the module that owns it. Declare an `IDocResponseEntry[]` constant named `<Decorator>DocErrors` in the module's `constants/<module>.constant.ts`, and spread it into `DocErrors` inside the decorator. This is the role decorator (`src/modules/role/decorators/role.decorator.ts`):
+5. Publish the errors of a new decorator in the module that owns it. Declare an `IDocErrorEntry[]` constant named `<Decorator>DocErrors` in the module's `constants/<module>.constant.ts`, and spread it into `DocErrors` inside the decorator. This is the role decorator (`src/modules/role/decorators/role.decorator.ts`):
 
     ```typescript
     return applyDecorators(
@@ -75,7 +75,7 @@ This guide shows how to document a route and read the generated OpenAPI document
 6. Declare each entry with the HTTP status, the module, the application status code and its key, and the message path (`src/modules/role/constants/role.constant.ts`):
 
     ```typescript
-    export const RoleProtectedDocErrors: IDocResponseEntry[] = [
+    export const RoleProtectedDocErrors: IDocErrorEntry[] = [
         {
             httpStatus: HttpStatus.FORBIDDEN,
             module: 'role',
@@ -90,7 +90,7 @@ This guide shows how to document a route and read the generated OpenAPI document
 
     Each error response carries one example per message path, built from the entry's fields.
 
-7. Publish an error that only one flow raises with the `errors` option of `@Doc`, which takes the same `IDocResponseEntry` entries as the constant above: `@Doc({ summary: '...', errors: [entry] })`. Use it only for an error the document must show and no decorator publishes. No route of the checkout uses the option.
+7. Publish an error that only one flow raises with the `errors` option of `@Doc`, which takes the same `IDocErrorEntry` entries as the constant above: `@Doc({ summary: '...', errors: [entry] })`. Use it only for an error the document must show and no decorator publishes. No route of the checkout uses the option.
 8. Describe each field of a schema with `.meta({ description, example })`. The document builds from the schemas, so a field with no `.meta` shows no description. This is one field of the role response schema (`src/modules/role/dtos/role.dto.ts`):
 
     ```typescript

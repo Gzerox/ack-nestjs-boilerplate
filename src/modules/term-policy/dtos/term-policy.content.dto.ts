@@ -8,7 +8,7 @@ export const TermPolicyContentSchema = AwsS3ResponseSchema.extend({
         description: 'Language of the term document',
         example: EnumMessageLanguage.en,
     }),
-});
+}).meta({ id: 'TermPolicyContent' });
 
 /** @public */
 export type TermPolicyContentDto = z.infer<typeof TermPolicyContentSchema>;

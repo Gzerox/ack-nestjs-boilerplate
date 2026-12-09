@@ -8,7 +8,7 @@ export const UserCheckUsernameResponseSchema =
             description: 'Whether the username matches the allowed pattern',
             example: true,
         }),
-    });
+    }).meta({ id: 'UserCheckUsernameResponse' });
 
 /** @public */
 export type UserCheckUsernameResponseDto = z.infer<

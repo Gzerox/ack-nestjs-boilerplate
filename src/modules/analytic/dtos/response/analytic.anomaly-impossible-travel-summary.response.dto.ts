@@ -21,7 +21,7 @@ export const AnalyticAnomalyImpossibleTravelSummaryResponseSchema =
                 description: 'Thresholds the detector applied',
                 example: { minDistanceKm: 500, maxDeltaInMs: 3600000 },
             }),
-    });
+    }).meta({ id: 'AnalyticAnomalyImpossibleTravelSummaryResponse' });
 
 /** @public */
 export type AnalyticAnomalyImpossibleTravelSummaryResponseDto = z.infer<

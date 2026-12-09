@@ -7,32 +7,34 @@ import { EnumApiKeyType } from '@generated/prisma-client/client';
 export const ApiKeyResponseSchema = DatabaseResponseSchema.omit({
     deletedAt: true,
     deletedBy: true,
-}).extend({
-    isActive: z.boolean().meta({
-        description: 'Active flag of api key',
-        example: true,
-    }),
-    startAt: z.date().nullable().meta({
-        description: 'Api Key start date',
-        example: faker.date.past(),
-    }),
-    endAt: z.date().nullable().meta({
-        description: 'Api Key end date',
-        example: faker.date.future(),
-    }),
-    name: z.string().meta({
-        description: 'Name of api key',
-        example: faker.string.alpha(10),
-    }),
-    type: z.enum(EnumApiKeyType).meta({
-        description: 'Type of api key',
-        example: EnumApiKeyType.default,
-    }),
-    key: z.string().meta({
-        description: 'Unique key of api key',
-        example: faker.string.alpha(15),
-    }),
-});
+})
+    .extend({
+        isActive: z.boolean().meta({
+            description: 'Active flag of api key',
+            example: true,
+        }),
+        startAt: z.date().nullable().meta({
+            description: 'Api Key start date',
+            example: faker.date.past(),
+        }),
+        endAt: z.date().nullable().meta({
+            description: 'Api Key end date',
+            example: faker.date.future(),
+        }),
+        name: z.string().meta({
+            description: 'Name of api key',
+            example: faker.string.alpha(10),
+        }),
+        type: z.enum(EnumApiKeyType).meta({
+            description: 'Type of api key',
+            example: EnumApiKeyType.default,
+        }),
+        key: z.string().meta({
+            description: 'Unique key of api key',
+            example: faker.string.alpha(15),
+        }),
+    })
+    .meta({ id: 'ApiKeyResponse' });
 
 /** @public */
 export type ApiKeyResponseDto = z.infer<typeof ApiKeyResponseSchema>;

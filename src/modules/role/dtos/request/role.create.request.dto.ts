@@ -21,7 +21,7 @@ export const RoleCreateRequestSchema = RoleUpdateRequestSchema.extend({
             example: faker.person.jobTitle(),
         })
         .transform(value => value as Lowercase<string>),
-});
+}).meta({ id: 'RoleCreateRequest' });
 
 /** @public */
 export type RoleCreateRequestDto = z.infer<typeof RoleCreateRequestSchema>;

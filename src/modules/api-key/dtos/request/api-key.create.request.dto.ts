@@ -27,7 +27,7 @@ export const ApiKeyCreateRequestSchema =
                 message: 'request.error.greaterThanEqualOtherProperty.invalid',
             });
         }
-    });
+    }).meta({ id: 'ApiKeyCreateRequest' });
 
 /** @public */
 export type ApiKeyCreateRequestDto = z.infer<typeof ApiKeyCreateRequestSchema>;

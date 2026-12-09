@@ -10,7 +10,7 @@ export const AnalyticSnapshotBucketsResponseSchema =
                 'When the stored buckets were computed; null before the first run',
             example: faker.date.recent(),
         }),
-    });
+    }).meta({ id: 'AnalyticSnapshotBucketsResponse' });
 
 /** @public */
 export type AnalyticSnapshotBucketsResponseDto = z.infer<

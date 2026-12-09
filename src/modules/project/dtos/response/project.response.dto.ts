@@ -20,7 +20,7 @@ export const ProjectResponseSchema = DatabaseResponseSchema.extend({
         description: 'Project description',
         example: 'Marketing site redesign',
     }),
-});
+}).meta({ id: 'ProjectResponse' });
 
 /** @public */
 export type ProjectResponseDto = z.infer<typeof ProjectResponseSchema>;

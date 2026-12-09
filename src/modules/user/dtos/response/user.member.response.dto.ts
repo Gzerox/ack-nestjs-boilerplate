@@ -5,7 +5,7 @@ import { UserRefResponseSchema } from '@modules/user/dtos/response/user.ref.resp
 /** @public */
 export const UserMemberResponseSchema = UserRefResponseSchema.extend({
     email: UserSchema.shape.email,
-});
+}).meta({ id: 'UserMemberResponse' });
 
 /** @public */
 export type UserMemberResponseDto = z.infer<typeof UserMemberResponseSchema>;

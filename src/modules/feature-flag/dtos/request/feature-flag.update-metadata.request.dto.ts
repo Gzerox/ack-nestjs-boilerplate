@@ -126,7 +126,8 @@ export const FeatureFlagUpdateMetadataRequestSchema = z
                 });
             }
         }
-    });
+    })
+    .meta({ id: 'FeatureFlagUpdateMetadataRequest' });
 
 /** @public */
 export type FeatureFlagUpdateMetadataRequestDto = z.infer<

@@ -12,7 +12,7 @@ export const UserProfileResponseSchema = UserSchema.extend({
         description: 'Mobile numbers registered to the user',
         example: [],
     }),
-});
+}).meta({ id: 'UserProfileResponse' });
 
 /** @public */
 export type UserProfileResponseDto = z.infer<typeof UserProfileResponseSchema>;

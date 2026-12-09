@@ -2,28 +2,30 @@ import { z } from 'zod';
 import { faker } from '@faker-js/faker';
 
 /** @public */
-export const AnalyticNearLockoutResponseSchema = z.object({
-    id: z.string().meta({
-        description: 'Identifier of the user near lockout',
-        example: faker.database.mongodbObjectId(),
-    }),
-    email: z.string().meta({
-        description: 'Email address of the user near lockout',
-        example: faker.internet.email(),
-    }),
-    passwordAttempt: z.number().meta({
-        description: 'Failed password attempts recorded for the user',
-        example: faker.number.int({ min: 0, max: 5 }),
-    }),
-    lastLoginAt: z.date().nullable().meta({
-        description: 'When the user last logged in',
-        example: faker.date.recent(),
-    }),
-    createdAt: z.date().meta({
-        description: 'When the user was created',
-        example: faker.date.past(),
-    }),
-});
+export const AnalyticNearLockoutResponseSchema = z
+    .object({
+        id: z.string().meta({
+            description: 'Identifier of the user near lockout',
+            example: faker.database.mongodbObjectId(),
+        }),
+        email: z.string().meta({
+            description: 'Email address of the user near lockout',
+            example: faker.internet.email(),
+        }),
+        passwordAttempt: z.number().meta({
+            description: 'Failed password attempts recorded for the user',
+            example: faker.number.int({ min: 0, max: 5 }),
+        }),
+        lastLoginAt: z.date().nullable().meta({
+            description: 'When the user last logged in',
+            example: faker.date.recent(),
+        }),
+        createdAt: z.date().meta({
+            description: 'When the user was created',
+            example: faker.date.past(),
+        }),
+    })
+    .meta({ id: 'AnalyticNearLockoutResponse' });
 
 /** @public */
 export type AnalyticNearLockoutResponseDto = z.infer<

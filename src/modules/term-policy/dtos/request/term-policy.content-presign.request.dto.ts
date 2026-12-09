@@ -5,17 +5,19 @@ import { TermPolicyAcceptRequestSchema } from '@modules/term-policy/dtos/request
 
 /** @public */
 export const TermPolicyContentPresignRequestSchema =
-    AwsS3PresignRequestSchema.pick({ size: true }).extend({
-        type: TermPolicyAcceptRequestSchema.shape.type,
-        language: z.enum(EnumMessageLanguage).meta({
-            description: 'Language of the term document',
-            example: EnumMessageLanguage.en,
-        }),
-        version: z.number().int().min(1).meta({
-            description: 'Version of the terms policy',
-            example: 1,
-        }),
-    });
+    AwsS3PresignRequestSchema.pick({ size: true })
+        .extend({
+            type: TermPolicyAcceptRequestSchema.shape.type,
+            language: z.enum(EnumMessageLanguage).meta({
+                description: 'Language of the term document',
+                example: EnumMessageLanguage.en,
+            }),
+            version: z.number().int().min(1).meta({
+                description: 'Version of the terms policy',
+                example: 1,
+            }),
+        })
+        .meta({ id: 'TermPolicyContentPresignRequest' });
 
 /** @public */
 export type TermPolicyContentPresignRequestDto = z.infer<

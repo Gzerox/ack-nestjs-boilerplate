@@ -3,7 +3,9 @@ import { WorkspaceInviteCreateRequestSchema } from '@modules/workspace/dtos/requ
 
 /** @public */
 export const WorkspaceInviteResendRequestSchema =
-    WorkspaceInviteCreateRequestSchema.pick({ expiryDuration: true });
+    WorkspaceInviteCreateRequestSchema.pick({ expiryDuration: true }).meta({
+        id: 'WorkspaceInviteResendRequest',
+    });
 
 /** @public */
 export type WorkspaceInviteResendRequestDto = z.infer<

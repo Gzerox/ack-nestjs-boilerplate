@@ -30,7 +30,8 @@ export const ApiKeyUpdateDateRequestSchema = z
                 message: 'request.error.greaterThanEqualOtherProperty.invalid',
             });
         }
-    });
+    })
+    .meta({ id: 'ApiKeyUpdateDateRequest' });
 
 /** @public */
 export type ApiKeyUpdateDateRequestDto = z.infer<

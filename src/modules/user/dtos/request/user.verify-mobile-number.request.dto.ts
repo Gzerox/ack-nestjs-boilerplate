@@ -2,13 +2,15 @@ import { HelperNumberDigitsRegex } from '@common/helper/constants/helper.constan
 import { z } from 'zod';
 
 /** @public */
-export const UserVerifyMobileNumberRequestSchema = z.strictObject({
-    otp: z.string().min(1).max(32).regex(HelperNumberDigitsRegex).meta({
-        description:
-            'one-time code sent to the mobile number, digits only, at most 32 characters',
-        example: '123456',
-    }),
-});
+export const UserVerifyMobileNumberRequestSchema = z
+    .strictObject({
+        otp: z.string().min(1).max(32).regex(HelperNumberDigitsRegex).meta({
+            description:
+                'one-time code sent to the mobile number, digits only, at most 32 characters',
+            example: '123456',
+        }),
+    })
+    .meta({ id: 'UserVerifyMobileNumberRequest' });
 
 /** @public */
 export type UserVerifyMobileNumberRequestDto = z.infer<

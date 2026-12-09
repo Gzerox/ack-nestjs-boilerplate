@@ -9,49 +9,51 @@ import { UserMemberResponseSchema } from '@modules/user/dtos/response/user.membe
 export const ProjectMemberResponseSchema = DatabaseResponseSchema.omit({
     deletedAt: true,
     deletedBy: true,
-}).extend({
-    projectId: z.string().meta({
-        description: 'Identifier of the project the member belongs to',
-        example: faker.database.mongodbObjectId(),
-    }),
-    userId: z.string().meta({
-        description: 'Identifier of the member user',
-        example: faker.database.mongodbObjectId(),
-    }),
-    user: UserMemberResponseSchema.meta({
-        description: 'Embedded user of this project member',
-        example: {
-            id: faker.database.mongodbObjectId(),
-            email: faker.internet.email(),
-            createdAt: faker.date.recent(),
-            createdBy: faker.database.mongodbObjectId(),
-            updatedAt: faker.date.recent(),
-            updatedBy: faker.database.mongodbObjectId(),
-            deletedAt: faker.date.recent(),
-            deletedBy: faker.database.mongodbObjectId(),
-            name: faker.person.fullName(),
-            username: faker.internet.username().toLowerCase(),
-            photo: {
-                bucket: faker.string.alpha({ length: 10, casing: 'upper' }),
-                key: faker.system.filePath(),
-                cdnUrl: `${faker.internet.url()}/${faker.system.filePath()}`,
-                completedUrl: `${faker.internet.url()}/${faker.system.filePath()}`,
-                mime: 'image/jpeg',
-                extension: 'jpg',
-                access: EnumAwsS3Accessibility.public,
-                size: 1024,
+})
+    .extend({
+        projectId: z.string().meta({
+            description: 'Identifier of the project the member belongs to',
+            example: faker.database.mongodbObjectId(),
+        }),
+        userId: z.string().meta({
+            description: 'Identifier of the member user',
+            example: faker.database.mongodbObjectId(),
+        }),
+        user: UserMemberResponseSchema.meta({
+            description: 'Embedded user of this project member',
+            example: {
+                id: faker.database.mongodbObjectId(),
+                email: faker.internet.email(),
+                createdAt: faker.date.recent(),
+                createdBy: faker.database.mongodbObjectId(),
+                updatedAt: faker.date.recent(),
+                updatedBy: faker.database.mongodbObjectId(),
+                deletedAt: faker.date.recent(),
+                deletedBy: faker.database.mongodbObjectId(),
+                name: faker.person.fullName(),
+                username: faker.internet.username().toLowerCase(),
+                photo: {
+                    bucket: faker.string.alpha({ length: 10, casing: 'upper' }),
+                    key: faker.system.filePath(),
+                    cdnUrl: `${faker.internet.url()}/${faker.system.filePath()}`,
+                    completedUrl: `${faker.internet.url()}/${faker.system.filePath()}`,
+                    mime: 'image/jpeg',
+                    extension: 'jpg',
+                    access: EnumAwsS3Accessibility.public,
+                    size: 1024,
+                },
             },
-        },
-    }),
-    role: z.enum(EnumProjectMemberRole).meta({
-        description: 'Project role of the member',
-        example: EnumProjectMemberRole.member,
-    }),
-    joinedAt: z.date().meta({
-        description: 'When the user joined the project',
-        example: faker.date.past(),
-    }),
-});
+        }),
+        role: z.enum(EnumProjectMemberRole).meta({
+            description: 'Project role of the member',
+            example: EnumProjectMemberRole.member,
+        }),
+        joinedAt: z.date().meta({
+            description: 'When the user joined the project',
+            example: faker.date.past(),
+        }),
+    })
+    .meta({ id: 'ProjectMemberResponse' });
 
 /** @public */
 export type ProjectMemberResponseDto = z.infer<

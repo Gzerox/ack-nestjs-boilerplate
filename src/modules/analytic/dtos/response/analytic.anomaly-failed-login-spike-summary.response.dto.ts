@@ -15,7 +15,7 @@ export const AnalyticAnomalyFailedLoginSpikeSummaryResponseSchema =
                 description: 'Threshold the detector applied',
                 example: { nearLockoutMinAttempt: 3 },
             }),
-    });
+    }).meta({ id: 'AnalyticAnomalyFailedLoginSpikeSummaryResponse' });
 
 /** @public */
 export type AnalyticAnomalyFailedLoginSpikeSummaryResponseDto = z.infer<

@@ -4,7 +4,7 @@ import { UserLoginRequestSchema } from '@modules/user/dtos/request/user.login.re
 /** @public */
 export const UserForgotPasswordRequestSchema = UserLoginRequestSchema.pick({
     email: true,
-});
+}).meta({ id: 'UserForgotPasswordRequest' });
 
 /** @public */
 export type UserForgotPasswordRequestDto = z.infer<

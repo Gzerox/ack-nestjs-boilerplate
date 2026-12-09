@@ -2,12 +2,14 @@ import { z } from 'zod';
 import { NotificationUserSettingSchema } from '@modules/notification/dtos/notification.user-setting.dto';
 
 /** @public */
-export const NotificationUserSettingResponseSchema = z.object({
-    settings: z.array(NotificationUserSettingSchema).meta({
-        description: 'List of user notification settings',
-        example: [],
-    }),
-});
+export const NotificationUserSettingResponseSchema = z
+    .object({
+        settings: z.array(NotificationUserSettingSchema).meta({
+            description: 'List of user notification settings',
+            example: [],
+        }),
+    })
+    .meta({ id: 'NotificationUserSettingResponse' });
 
 /** @public */
 export type NotificationUserSettingResponseDto = z.infer<

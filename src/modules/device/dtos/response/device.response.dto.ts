@@ -7,20 +7,22 @@ import { EnumDevicePlatform } from '@generated/prisma-client/client';
 export const DeviceResponseSchema = DatabaseResponseSchema.omit({
     deletedAt: true,
     deletedBy: true,
-}).extend({
-    name: z.string().nullable().meta({
-        description: 'Device name',
-        example: faker.commerce.productName(),
-    }),
-    platform: z.enum(EnumDevicePlatform).meta({
-        description: 'Device platform',
-        example: EnumDevicePlatform.android,
-    }),
-    lastActiveAt: z.date().meta({
-        description: 'Last active date',
-        example: faker.date.recent(),
-    }),
-});
+})
+    .extend({
+        name: z.string().nullable().meta({
+            description: 'Device name',
+            example: faker.commerce.productName(),
+        }),
+        platform: z.enum(EnumDevicePlatform).meta({
+            description: 'Device platform',
+            example: EnumDevicePlatform.android,
+        }),
+        lastActiveAt: z.date().meta({
+            description: 'Last active date',
+            example: faker.date.recent(),
+        }),
+    })
+    .meta({ id: 'DeviceResponse' });
 
 /** @public */
 export type DeviceResponseDto = z.infer<typeof DeviceResponseSchema>;

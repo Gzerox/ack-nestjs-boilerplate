@@ -4,13 +4,15 @@ import { EnumFileExtensionImage } from '@common/file/enums/file.enum';
 
 /** @public */
 export const UserGeneratePhotoProfileRequestSchema =
-    AwsS3PresignRequestSchema.pick({ size: true }).extend({
-        extension: z.enum(EnumFileExtensionImage).meta({
-            description: 'Image file extension of the profile photo',
-            default: EnumFileExtensionImage.jpg,
-            example: EnumFileExtensionImage.jpg,
-        }),
-    });
+    AwsS3PresignRequestSchema.pick({ size: true })
+        .extend({
+            extension: z.enum(EnumFileExtensionImage).meta({
+                description: 'Image file extension of the profile photo',
+                default: EnumFileExtensionImage.jpg,
+                example: EnumFileExtensionImage.jpg,
+            }),
+        })
+        .meta({ id: 'UserGeneratePhotoProfileRequest' });
 
 /** @public */
 export type UserGeneratePhotoProfileRequestDto = z.infer<

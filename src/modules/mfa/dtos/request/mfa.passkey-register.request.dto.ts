@@ -18,7 +18,7 @@ export const MfaPasskeyRegisterRequestSchema =
             description:
                 'Attestation the authenticator made for the registration options',
         }),
-    });
+    }).meta({ id: 'MfaPasskeyRegisterRequest' });
 
 /** @public */
 export type MfaPasskeyRegisterRequestDto = z.infer<

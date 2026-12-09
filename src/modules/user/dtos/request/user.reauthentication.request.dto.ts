@@ -58,7 +58,8 @@ export const UserReauthenticationRequestSchema =
                     example: '123456',
                 })
                 .optional(),
-        });
+        })
+        .meta({ id: 'UserReauthenticationRequest' });
 
 /** @public */
 export type UserReauthenticationRequestDto = z.infer<

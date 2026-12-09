@@ -32,7 +32,7 @@ export const AnalyticAnomalyDeviceProliferationSummaryResponseSchema =
                 description: 'Thresholds and statistics the detector applied',
                 example: { avg: 2.5, stdDev: 0.5, zScoreThreshold: 3 },
             }),
-    });
+    }).meta({ id: 'AnalyticAnomalyDeviceProliferationSummaryResponse' });
 
 /** @public */
 export type AnalyticAnomalyDeviceProliferationSummaryResponseDto = z.infer<

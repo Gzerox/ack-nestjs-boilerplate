@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
 /** @public */
-export const MfaPasskeyUpdateRequestSchema = z.strictObject({
-    name: z.string().trim().toLowerCase().min(1).max(50).meta({
-        description: 'Name of the passkey, at most 50 characters',
-        example: 'laptop',
-    }),
-});
+export const MfaPasskeyUpdateRequestSchema = z
+    .strictObject({
+        name: z.string().trim().toLowerCase().min(1).max(50).meta({
+            description: 'Name of the passkey, at most 50 characters',
+            example: 'laptop',
+        }),
+    })
+    .meta({ id: 'MfaPasskeyUpdateRequest' });
 
 /** @public */
 export type MfaPasskeyUpdateRequestDto = z.infer<

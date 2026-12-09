@@ -20,7 +20,7 @@ export const WorkspaceResponseSchema = DatabaseResponseSchema.extend({
             'Whether the workspace is publicly discoverable for join requests',
         example: false,
     }),
-});
+}).meta({ id: 'WorkspaceResponse' });
 
 /** @public */
 export type WorkspaceResponseDto = z.infer<typeof WorkspaceResponseSchema>;

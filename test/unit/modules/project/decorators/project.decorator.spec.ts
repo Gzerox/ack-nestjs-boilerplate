@@ -26,7 +26,7 @@ import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { DECORATORS } from '@nestjs/swagger';
 import { EnumProjectMemberRole } from '@generated/prisma-client/client';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumProjectStatusCodeError } from '@modules/project/enums/project.status-code.enum';
 import { ProjectGuard } from '@modules/project/guards/project.guard';
 
@@ -66,17 +66,21 @@ describe('project.decorator', () => {
             const entries = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 handler
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
 
             expect(entries).toEqual(ProjectProtectedDocErrors);
             expect(entries).toContainEqual({
                 httpStatus: HttpStatus.NOT_FOUND,
                 statusCode: EnumProjectStatusCodeError.notFound,
+                module: 'project',
+                statusCodeKey: 'notFound',
                 messagePath: 'project.error.notFound',
             });
             expect(entries).toContainEqual({
                 httpStatus: HttpStatus.FORBIDDEN,
                 statusCode: EnumProjectStatusCodeError.memberForbidden,
+                module: 'project',
+                statusCodeKey: 'memberForbidden',
                 messagePath: 'project.error.memberForbidden',
             });
         });
@@ -101,12 +105,14 @@ describe('project.decorator', () => {
             const entries = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 handler
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
 
             expect(entries).toEqual(ProjectRoleProtectedDocErrors);
             expect(entries).toContainEqual({
                 httpStatus: HttpStatus.FORBIDDEN,
                 statusCode: EnumProjectStatusCodeError.roleForbidden,
+                module: 'project',
+                statusCodeKey: 'roleForbidden',
                 messagePath: 'project.error.roleForbidden',
             });
         });

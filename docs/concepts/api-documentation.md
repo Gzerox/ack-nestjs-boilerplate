@@ -34,9 +34,10 @@ The diagram shows how route decorators and zod schemas become the OpenAPI docume
 ```mermaid
 flowchart TB
     ROUTE["Route decorators<br/>Doc, Response, Protected, FileUpload"] --> META["Swagger metadata"]
-    ROUTE --> ENTRIES["DocErrors entries<br/>success and error envelopes"]
+    ROUTE --> RECORD["Recorded errors and schemes<br/>DocErrors, DocSecurity"]
     SCHEMA["zod schemas<br/>@Body, @Query, @Param"] --> ZO["zod-openapi"]
-    ENTRIES --> ZO
+    RECORD --> WRITE["Doc<br/>error responses, examples, security"]
+    WRITE --> META
     META --> DOC["SwaggerModule<br/>src/swagger.ts"]
     ZO --> DOC
     DOC --> UI["Swagger UI<br/>/docs"]
@@ -54,22 +55,25 @@ flowchart TB
 OpenAPI rides on the decorators a route already needs, so a route has no separate documentation file.
 
 - `@Doc` is the one decorator a controller method adds for documentation. Its options are `summary`, `description`, `operation` (the operation id), `deprecated`, and `errors`. It also sets the three optional inbound headers (`x-custom-lang`, `x-request-id`, and `x-correlation-id`) and the global kit errors.
-- `DocErrors` takes `IDocResponseEntry` entries and emits the error responses they describe. Kit decorators call it with their own constants, and a controller calls it for none.
-- `@Response`, `@ResponsePagination`, and `@ResponseFile` publish the success response and the errors of their own interceptor.
-- Each `*Protected` decorator publishes the errors of the guard it mounts, and a decorator that reads a credential also publishes its security scheme.
+- `DocErrors` takes `IDocErrorEntry` entries and records them on the method. Kit decorators call it with their own constants, and a controller calls it for none.
+- `DocSecurity` records the name of a security scheme on the method.
+- `@Doc` is the first decorator on every route, so it runs last and sees every recorded entry and scheme. It writes one response per error status and one security requirement.
+- `@Response` and `@ResponsePagination` write the success response through `DocSuccess` and record the errors of their own interceptor. `@ResponseFile` writes its own binary response of the file's media type.
+- Each `*Protected` decorator records the errors of the guard it mounts, and a decorator that reads a credential also records its security scheme.
+- `WorkspaceProtected` documents the required `x-workspace-id` header.
 - `FileUploadSingle`, `FileUploadMultiple`, and `FileUploadMultipleFields` publish the multipart body and the upload errors.
 
-An entry holds the `httpStatus`, the application `statusCode`, the message path, and an optional `schema` for `data` and an optional `baseSchema` for the envelope (`src/common/doc/interfaces/doc.interface.ts`). Every set of entries is a data constant named `<Decorator>DocErrors`, in the `constants/` folder of its owner.
+An entry holds the `httpStatus`, the `module`, the application `statusCode` and its `statusCodeKey`, and the message path (`src/common/doc/interfaces/doc.interface.ts`). Every set of entries is a data constant named `<Decorator>DocErrors`, in the `constants/` folder of its owner.
 
 This is the entry shape (`src/common/doc/interfaces/doc.interface.ts`):
 
 ```typescript
-export interface IDocResponseEntry<T = unknown> {
+export interface IDocErrorEntry {
     httpStatus: HttpStatus;
+    module: string;
     statusCode: number;
+    statusCodeKey: string;
     messagePath: string;
-    schema?: z.ZodType<T>;
-    baseSchema?: z.ZodObject;
 }
 ```
 
@@ -88,6 +92,7 @@ Each part of a route has one source.
 
 - A hand-written schema object beside a zod schema is a mirror that drifts, so the schema is the only source of a field.
 - The security schemes are `accessToken`, `refreshToken`, and `xApiKey`. Each name is a module constant shared by the decorator and `src/swagger.ts`, and the API key scheme reads the `x-api-key` header.
+- A route that records several schemes gets one security requirement holding all of them, so a request presents the API key and the token together.
 - `@ResponsePagination` publishes no query parameters. The list schema on `@Query` does.
 
 ## Error kits
@@ -102,7 +107,7 @@ One error has one source, decided by where its exception lives and what raises i
 - `DocGlobalErrors` holds the failures any route can answer: the unknown error, the request timeout, the validation error, the rate limit, the helper encryption errors, the missing schema and context errors, and the 503 answers of the kits (Redis, database, AWS) (`src/common/doc/constants/doc.constant.ts`).
 - A decorator that mounts a different guard per argument takes one constant per branch.
 - A `@Global()` module changes nothing here: its errors reach the document through a guard that gates them or through `DocErrors`.
-- When several entries share an HTTP status, the response carries one shared envelope schema and a named example per message path, so the document shows each code of that status. Entries repeated across decorators are merged by `httpStatus`, `statusCode`, and message path.
+- Every error response references the one `ResponseError` schema and carries one inline example per message path, so the document shows each code of that status. An example holds the entry's `statusCode`, `statusCodeKey`, `module`, message path, and `errors` where the entry has them. Entries repeated across decorators are merged by `httpStatus`, `statusCode`, and message path. The response description is the HTTP reason phrase.
 - A `*Protected` decorator publishes the errors of the guard it mounts, the guard-missing exception included: the exception that guard throws when a guard below it stored nothing, such as `WorkspaceGuardMissingException`. A decorator does not inspect the other guards on the route.
 
 ## Zod to OpenAPI
@@ -119,7 +124,8 @@ A DTO is a zod schema plus the type inferred from it, and [zod-openapi][ref-zod-
     });
     ```
 
-- The success response takes another path. `@Response` and `@ResponsePagination` pass the route's data schema to `DocErrors` as the `schema` of a success entry (the HTTP status of the route, with its message path). `DocErrors` extends the envelope schema with that `data` and calls `createSchema` for it, as it does for the envelope of every error entry. `@ResponseFile` publishes a binary response of the file's media type.
+- The success response takes another path. `@Response` and `@ResponsePagination` pass the success envelope, extended with the route's data schema, to `DocSuccess`, which writes it as the response of the route's HTTP status with the message path as the example. `@ResponseFile` writes a binary response of the file's media type.
+- A body, response, or nested DTO schema carries `.meta({ id })`, named after its constant without `Schema`. It appears once under `components.schemas` and every route references it. A query or path param schema and an alias of another schema carry no id.
 - `.meta({ description, example })` on a field sets its description and example. A derived schema keeps the `.meta()` of every field it keeps, so only a new field carries its own.
 - The constraints become OpenAPI keywords: `.min()` and `.max()` give length or range limits, `.regex()` gives `pattern`, `z.enum()` gives `enum`, `.optional()` keeps the field out of `required`, and `.nullable()` sets the nullable type.
 

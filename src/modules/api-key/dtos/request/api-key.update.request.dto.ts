@@ -4,7 +4,7 @@ import { ApiKeyCreateBaseRequestSchema } from '@modules/api-key/dtos/request/api
 /** @public */
 export const ApiKeyUpdateRequestSchema = ApiKeyCreateBaseRequestSchema.pick({
     name: true,
-});
+}).meta({ id: 'ApiKeyUpdateRequest' });
 
 /** @public */
 export type ApiKeyUpdateRequestDto = z.infer<typeof ApiKeyUpdateRequestSchema>;

@@ -1,9 +1,12 @@
+import { createSchema } from 'zod-openapi';
 import { EnumMessageLanguage } from '@common/message/enums/message.enum';
 import { ResponseErrorSchema } from '@common/response/dtos/response.error.dto';
 
 describe('ResponseErrorSchema', () => {
     const base = {
         statusCode: 40000,
+        statusCodeKey: 'notFound',
+        module: 'user',
         message: 'error message',
         metadata: {
             language: EnumMessageLanguage.en,
@@ -22,11 +25,9 @@ describe('ResponseErrorSchema', () => {
         expect(result).toEqual(base);
     });
 
-    it('parses module, statusCodeKey, and data alongside the base envelope', () => {
+    it('parses data alongside the base envelope', () => {
         const payload = {
             ...base,
-            module: 'user',
-            statusCodeKey: 'notFound',
             data: { foo: 'bar' },
         };
 
@@ -34,6 +35,23 @@ describe('ResponseErrorSchema', () => {
 
         expect(result).toEqual(payload);
     });
+
+    it.each(['module', 'statusCodeKey'])(
+        'rejects an envelope without %s',
+        field => {
+            const result = ResponseErrorSchema.safeParse({
+                ...base,
+                [field]: undefined,
+            });
+
+            expect(result.error?.issues).toEqual([
+                expect.objectContaining({
+                    path: [field],
+                    code: 'invalid_type',
+                }),
+            ]);
+        }
+    );
 
     it('parses field-level validation errors', () => {
         const payload = {
@@ -74,6 +92,19 @@ describe('ResponseErrorSchema', () => {
         const result = ResponseErrorSchema.parse(payload);
 
         expect(result).toEqual(payload);
+    });
+
+    it('documents an error code and an error message path as its examples', () => {
+        const { components } = createSchema(ResponseErrorSchema, {
+            io: 'output',
+        });
+
+        expect(components.ResponseError).toMatchObject({
+            properties: {
+                statusCode: { example: 50300 },
+                message: { example: 'request.error.validation' },
+            },
+        });
     });
 
     it('strips an undeclared key', () => {

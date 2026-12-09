@@ -5,12 +5,14 @@ import { RoleSchema } from '@modules/role/dtos/role.dto';
 export const RoleListResponseSchema = RoleSchema.omit({
     description: true,
     policies: true,
-}).extend({
-    policies: z.number().meta({
-        description: 'count of policies',
-        example: 3,
-    }),
-});
+})
+    .extend({
+        policies: z.number().meta({
+            description: 'count of policies',
+            example: 3,
+        }),
+    })
+    .meta({ id: 'RoleListResponse' });
 
 /** @public */
 export type RoleListResponseDto = z.infer<typeof RoleListResponseSchema>;

@@ -10,7 +10,7 @@ export const AnalyticFraudRiskScoreUserResponseSchema =
                 'When the risk score job last ran; null before the first run',
             example: faker.date.recent(),
         }),
-    });
+    }).meta({ id: 'AnalyticFraudRiskScoreUserResponse' });
 
 /** @public */
 export type AnalyticFraudRiskScoreUserResponseDto = z.infer<

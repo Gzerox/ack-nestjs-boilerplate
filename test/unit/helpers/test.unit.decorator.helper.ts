@@ -1,7 +1,9 @@
-import type { ExecutionContext } from '@nestjs/common';
+import type { ExecutionContext, HttpStatus } from '@nestjs/common';
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
+import { DECORATORS } from '@nestjs/swagger';
+import type { z } from 'zod';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 
 export function buildDecoratorTarget(value: object): {
     target: object;
@@ -37,27 +39,23 @@ export function getParamDecoratorFactory(
     return paramMetadata!.factory;
 }
 
-export function getDocResponseEntries(subject: object): IDocResponseEntry[] {
+export function getDocResponseEntries(subject: object): IDocErrorEntry[] {
     return Reflect.getMetadata(
         DocResponseEntryMetaKey,
         subject
-    ) as IDocResponseEntry[];
+    ) as IDocErrorEntry[];
 }
 
-export function findDocResponseEntry(
+export function getSuccessResponse(
     subject: object,
-    messagePath: string
-): IDocResponseEntry {
-    const entries = getDocResponseEntries(subject);
-    const entry = entries.find(
-        candidate => candidate.messagePath === messagePath
-    );
+    httpStatus: HttpStatus
+): { description: string; standardSchema: z.ZodObject } {
+    const responses = Reflect.getMetadata(
+        DECORATORS.API_RESPONSE,
+        subject
+    ) as Record<string, { description: string; standardSchema: z.ZodObject }>;
 
-    if (!entry) {
-        throw new Error(`No doc entry found for messagePath "${messagePath}"`);
-    }
-
-    return entry;
+    return responses[httpStatus]!;
 }
 
 export function getHeaderParameterNames(

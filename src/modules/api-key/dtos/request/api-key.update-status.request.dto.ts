@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
 /** @public */
-export const ApiKeyUpdateStatusRequestSchema = z.strictObject({
-    isActive: z.boolean().meta({
-        description: 'API Key status',
-        example: true,
-    }),
-});
+export const ApiKeyUpdateStatusRequestSchema = z
+    .strictObject({
+        isActive: z.boolean().meta({
+            description: 'API Key status',
+            example: true,
+        }),
+    })
+    .meta({ id: 'ApiKeyUpdateStatusRequest' });
 
 /** @public */
 export type ApiKeyUpdateStatusRequestDto = z.infer<

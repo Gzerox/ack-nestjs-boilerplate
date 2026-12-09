@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumAuthStatusCodeError } from '@modules/auth/enums/auth.status-code.enum';
 import { EnumSessionStatusCodeError } from '@modules/session/enums/session.status-code.enum';
 
@@ -37,97 +37,171 @@ export const AuthGoogleCertificateErrorPrefix =
     'Failed to retrieve verification certificates';
 
 /** @public */
-export const AuthJwtAccessProtectedDocErrors: IDocResponseEntry[] = [
+export const AuthJwtAccessProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.jwtAccessTokenInvalid,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.jwtAccessTokenInvalid
+            ],
         messagePath: 'auth.error.accessTokenUnauthorized',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'session',
         statusCode: EnumSessionStatusCodeError.revoked,
+        statusCodeKey:
+            EnumSessionStatusCodeError[EnumSessionStatusCodeError.revoked],
         messagePath: 'session.error.revoked',
     },
     {
         httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.providerUnavailable,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.providerUnavailable
+            ],
         messagePath: 'auth.error.providerUnavailable',
     },
 ];
 
 /** @public */
-export const AuthJwtRefreshProtectedDocErrors: IDocResponseEntry[] = [
+export const AuthJwtRefreshProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.jwtRefreshTokenInvalid,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.jwtRefreshTokenInvalid
+            ],
         messagePath: 'auth.error.refreshTokenUnauthorized',
     },
     {
         httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.providerUnavailable,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.providerUnavailable
+            ],
         messagePath: 'auth.error.providerUnavailable',
     },
 ];
 
 /** @public */
-export const AuthSocialGoogleProtectedDocErrors: IDocResponseEntry[] = [
+export const AuthSocialGoogleProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.socialGoogleInvalid,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.socialGoogleInvalid
+            ],
         messagePath: 'auth.error.socialGoogleInvalid',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.socialGoogleRequired,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.socialGoogleRequired
+            ],
         messagePath: 'auth.error.socialGoogleRequired',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.socialNonceInvalid,
+        statusCodeKey:
+            EnumAuthStatusCodeError[EnumAuthStatusCodeError.socialNonceInvalid],
         messagePath: 'auth.error.socialNonceInvalid',
     },
     {
         httpStatus: HttpStatus.NOT_IMPLEMENTED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.socialGoogleNotConfigured,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.socialGoogleNotConfigured
+            ],
         messagePath: 'auth.error.socialGoogleNotConfigured',
     },
     {
         httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.providerUnavailable,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.providerUnavailable
+            ],
         messagePath: 'auth.error.providerUnavailable',
     },
 ];
 
 /** @public */
-export const AuthSocialGithubProtectedDocErrors: IDocResponseEntry[] = [
+export const AuthSocialGithubProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.socialGithubInvalid,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.socialGithubInvalid
+            ],
         messagePath: 'auth.error.socialGithubInvalid',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.socialGithubEmailUnverified,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.socialGithubEmailUnverified
+            ],
         messagePath: 'auth.error.socialGithubEmailUnverified',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.socialGithubRequired,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.socialGithubRequired
+            ],
         messagePath: 'auth.error.socialGithubRequired',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.socialNonceInvalid,
+        statusCodeKey:
+            EnumAuthStatusCodeError[EnumAuthStatusCodeError.socialNonceInvalid],
         messagePath: 'auth.error.socialNonceInvalid',
     },
     {
         httpStatus: HttpStatus.NOT_IMPLEMENTED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.socialGithubNotConfigured,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.socialGithubNotConfigured
+            ],
         messagePath: 'auth.error.socialGithubNotConfigured',
     },
     {
         httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.providerUnavailable,
+        statusCodeKey:
+            EnumAuthStatusCodeError[
+                EnumAuthStatusCodeError.providerUnavailable
+            ],
         messagePath: 'auth.error.providerUnavailable',
     },
 ];

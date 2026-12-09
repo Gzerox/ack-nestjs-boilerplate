@@ -5,7 +5,6 @@ import {
     createParamDecorator,
 } from '@nestjs/common';
 import { ClsServiceManager } from 'nestjs-cls';
-import { ApiSecurity } from '@nestjs/swagger';
 import {
     ApiKeyContextStoreKey,
     ApiKeyDocSecurityName,
@@ -13,7 +12,7 @@ import {
     ApiKeySystemProtectedDocErrors,
     ApiKeyXTypeMetaKey,
 } from '@modules/api-key/constants/api-key.constant';
-import { DocErrors } from '@common/doc/decorators/doc.decorator';
+import { DocErrors, DocSecurity } from '@common/doc/decorators/doc.decorator';
 import { ApiKeyXApiKeyGuard } from '@modules/api-key/guards/x-api-key/api-key.x-api-key.guard';
 import { ApiKeyXApiKeyTypeGuard } from '@modules/api-key/guards/x-api-key/api-key.x-api-key.type.guard';
 import { RequestContextMissingException } from '@common/request/exceptions/request.context-missing.exception';
@@ -38,7 +37,7 @@ export function ApiKeySystemProtected(): MethodDecorator {
     return applyDecorators(
         UseGuards(ApiKeyXApiKeyGuard, ApiKeyXApiKeyTypeGuard),
         SetMetadata(ApiKeyXTypeMetaKey, [EnumApiKeyType.system]),
-        ApiSecurity(ApiKeyDocSecurityName),
+        DocSecurity(ApiKeyDocSecurityName),
         DocErrors(...ApiKeySystemProtectedDocErrors)
     );
 }
@@ -48,7 +47,7 @@ export function ApiKeyProtected(): MethodDecorator {
     return applyDecorators(
         UseGuards(ApiKeyXApiKeyGuard, ApiKeyXApiKeyTypeGuard),
         SetMetadata(ApiKeyXTypeMetaKey, [EnumApiKeyType.default]),
-        ApiSecurity(ApiKeyDocSecurityName),
+        DocSecurity(ApiKeyDocSecurityName),
         DocErrors(...ApiKeyProtectedDocErrors)
     );
 }

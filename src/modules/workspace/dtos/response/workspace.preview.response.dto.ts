@@ -10,7 +10,7 @@ export const WorkspacePreviewResponseSchema = WorkspaceResponseSchema.pick({
     name: true,
     slug: true,
     description: true,
-});
+}).meta({ id: 'WorkspacePreviewResponse' });
 
 /** @public */
 export type WorkspacePreviewResponseDto = z.infer<

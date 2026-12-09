@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { Prisma } from '@generated/prisma-client/client';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumFeatureFlagStatusCodeError } from '@modules/feature-flag/enums/feature-flag.status-code.enum';
 
 /** @public */
@@ -18,15 +18,25 @@ export const FeatureFlagWithTargetsInclude = {
 export const FeatureFlagAnonymousIdHeaderName = 'x-anonymous-id';
 
 /** @public */
-export const FeatureFlagProtectedDocErrors: IDocResponseEntry[] = [
+export const FeatureFlagProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.NOT_FOUND,
+        module: 'featureFlag',
         statusCode: EnumFeatureFlagStatusCodeError.disabled,
+        statusCodeKey:
+            EnumFeatureFlagStatusCodeError[
+                EnumFeatureFlagStatusCodeError.disabled
+            ],
         messagePath: 'featureFlag.error.disabled',
     },
     {
         httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
+        module: 'featureFlag',
         statusCode: EnumFeatureFlagStatusCodeError.notConfigured,
+        statusCodeKey:
+            EnumFeatureFlagStatusCodeError[
+                EnumFeatureFlagStatusCodeError.notConfigured
+            ],
         messagePath: 'featureFlag.error.notConfigured',
     },
 ];

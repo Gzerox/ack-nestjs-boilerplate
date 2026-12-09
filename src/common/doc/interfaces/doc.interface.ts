@@ -7,14 +7,21 @@ export interface IDocOptions {
     operation?: string;
     deprecated?: boolean;
     description?: string;
-    errors?: IDocResponseEntry[];
+    errors?: IDocErrorEntry[];
 }
 
 /** @public */
-export interface IDocResponseEntry<T = unknown> {
+export interface IDocErrorEntry {
     httpStatus: HttpStatus;
+    module: string;
     statusCode: number;
+    statusCodeKey: string;
     messagePath: string;
-    schema?: z.ZodType<T>;
-    baseSchema?: z.ZodObject;
+}
+
+/** @public */
+export interface IDocSuccessOptions {
+    httpStatus: HttpStatus;
+    messagePath: string;
+    schema: z.ZodObject;
 }

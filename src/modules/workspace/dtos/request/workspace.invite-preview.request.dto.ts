@@ -2,18 +2,20 @@ import { z } from 'zod';
 import { faker } from '@faker-js/faker';
 
 /** @public */
-export const WorkspaceInvitePreviewRequestSchema = z.strictObject({
-    inviteToken: z
-        .string()
-        .trim()
-        .min(1)
-        .max(200)
-        .meta({
-            description:
-                'Plain workspace invite token received in the invite email link',
-            example: faker.string.alphanumeric(100),
-        }),
-});
+export const WorkspaceInvitePreviewRequestSchema = z
+    .strictObject({
+        inviteToken: z
+            .string()
+            .trim()
+            .min(1)
+            .max(200)
+            .meta({
+                description:
+                    'Plain workspace invite token received in the invite email link',
+                example: faker.string.alphanumeric(100),
+            }),
+    })
+    .meta({ id: 'WorkspaceInvitePreviewRequest' });
 
 /** @public */
 export type WorkspaceInvitePreviewRequestDto = z.infer<

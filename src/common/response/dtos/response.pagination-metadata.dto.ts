@@ -1,5 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { z } from 'zod';
+import { EnumMessageLanguage } from '@common/message/enums/message.enum';
 import { ResponseMetadataSchema } from '@common/response/dtos/response.metadata.dto';
 import { EnumPaginationType } from '@common/pagination/enums/pagination.enum';
 
@@ -98,6 +99,34 @@ export const ResponsePaginationMetadataSchema = ResponseMetadataSchema.extend({
             'When the stored result behind a generated list was computed. Absent before its first run and on any other list.',
         example: faker.date.past(),
     }),
+}).meta({
+    id: 'ResponsePaginationMetadata',
+    description: 'Contain metadata about API',
+    example: {
+        language: EnumMessageLanguage.en,
+        timestamp: '2022-08-10T14:22:17.231+07:00',
+        timezone: 'Asia/Jakarta',
+        version: '1',
+        repoVersion: '1.0.0',
+        requestId: '01966c9a-2b8d-7000-a957-4e1c1de0c8f7',
+        correlationId: '01966c9a-2b8d-7000-a957-4e1c1de0c8f7',
+        search: faker.person.fullName(),
+        filters: {},
+        perPage: 20,
+        page: 1,
+        totalPage: 5,
+        count: 100,
+        nextPage: 2,
+        previousPage: 1,
+        nextCursor: faker.string.alphanumeric(16),
+        previousCursor: faker.string.alphanumeric(16),
+        hasNext: true,
+        hasPrevious: false,
+        orderBy: 'latest',
+        availableSearch: ['name'],
+        availableOrderBy: ['latest', 'name'],
+        type: EnumPaginationType.offset,
+    },
 });
 
 /** @public */

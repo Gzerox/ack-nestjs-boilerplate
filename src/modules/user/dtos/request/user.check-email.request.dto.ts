@@ -4,7 +4,7 @@ import { UserCreateRequestSchema } from '@modules/user/dtos/request/user.create.
 /** @public */
 export const UserCheckEmailRequestSchema = UserCreateRequestSchema.pick({
     email: true,
-});
+}).meta({ id: 'UserCheckEmailRequest' });
 
 /** @public */
 export type UserCheckEmailRequestDto = z.infer<

@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { Prisma } from '@generated/prisma-client/client';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumApiKeyStatusCodeError } from '@modules/api-key/enums/api-key.status-code.enum';
 
 /** @public */
@@ -31,59 +31,97 @@ export const ApiKeySelect = {
 export const ApiKeyHeaderName = 'x-api-key';
 
 /** @public */
-export const ApiKeySystemProtectedDocErrors: IDocResponseEntry[] = [
+export const ApiKeySystemProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyRequired,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[
+                EnumApiKeyStatusCodeError.xApiKeyRequired
+            ],
         messagePath: 'apiKey.error.xApiKey.required',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyInvalid,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.xApiKeyInvalid],
         messagePath: 'apiKey.error.xApiKey.invalid',
     },
     {
         httpStatus: HttpStatus.BAD_REQUEST,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.expired,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.expired],
         messagePath: 'apiKey.error.expired',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyForbidden,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[
+                EnumApiKeyStatusCodeError.xApiKeyForbidden
+            ],
         messagePath: 'apiKey.error.xApiKey.forbidden',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.guardMissing],
         messagePath: 'apiKey.error.guardMissing',
     },
 ];
 
 /** @public */
-export const ApiKeyProtectedDocErrors: IDocResponseEntry[] = [
+export const ApiKeyProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyRequired,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[
+                EnumApiKeyStatusCodeError.xApiKeyRequired
+            ],
         messagePath: 'apiKey.error.xApiKey.required',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyInvalid,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.xApiKeyInvalid],
         messagePath: 'apiKey.error.xApiKey.invalid',
     },
     {
         httpStatus: HttpStatus.BAD_REQUEST,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.expired,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.expired],
         messagePath: 'apiKey.error.expired',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyForbidden,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[
+                EnumApiKeyStatusCodeError.xApiKeyForbidden
+            ],
         messagePath: 'apiKey.error.xApiKey.forbidden',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.guardMissing],
         messagePath: 'apiKey.error.guardMissing',
     },
 ];

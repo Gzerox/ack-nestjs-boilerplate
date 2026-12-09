@@ -1,7 +1,7 @@
 import { EnumWorkspaceMemberRole } from '@generated/prisma-client/client';
 import type { Prisma } from '@generated/prisma-client/client';
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumProjectStatusCodeError } from '@modules/project/enums/project.status-code.enum';
 import { EnumWorkspaceStatusCodeError } from '@modules/workspace/enums/workspace.status-code.enum';
 import { UserMemberSelect } from '@modules/user/constants/user.constant';
@@ -29,44 +29,75 @@ export const ProjectBypassRoles: ReadonlySet<EnumWorkspaceMemberRole> = new Set(
 );
 
 /** @public */
-export const ProjectProtectedDocErrors: IDocResponseEntry[] = [
+export const ProjectProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.NOT_FOUND,
+        module: 'project',
         statusCode: EnumProjectStatusCodeError.notFound,
+        statusCodeKey:
+            EnumProjectStatusCodeError[EnumProjectStatusCodeError.notFound],
         messagePath: 'project.error.notFound',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'project',
         statusCode: EnumProjectStatusCodeError.memberForbidden,
+        statusCodeKey:
+            EnumProjectStatusCodeError[
+                EnumProjectStatusCodeError.memberForbidden
+            ],
         messagePath: 'project.error.memberForbidden',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'workspace',
         statusCode: EnumWorkspaceStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumWorkspaceStatusCodeError[
+                EnumWorkspaceStatusCodeError.guardMissing
+            ],
         messagePath: 'workspace.error.guardMissing',
     },
 ];
 
 /** @public */
-export const ProjectRoleProtectedDocErrors: IDocResponseEntry[] = [
+export const ProjectRoleProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.NOT_FOUND,
+        module: 'project',
         statusCode: EnumProjectStatusCodeError.notFound,
+        statusCodeKey:
+            EnumProjectStatusCodeError[EnumProjectStatusCodeError.notFound],
         messagePath: 'project.error.notFound',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'project',
         statusCode: EnumProjectStatusCodeError.memberForbidden,
+        statusCodeKey:
+            EnumProjectStatusCodeError[
+                EnumProjectStatusCodeError.memberForbidden
+            ],
         messagePath: 'project.error.memberForbidden',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'project',
         statusCode: EnumProjectStatusCodeError.roleForbidden,
+        statusCodeKey:
+            EnumProjectStatusCodeError[
+                EnumProjectStatusCodeError.roleForbidden
+            ],
         messagePath: 'project.error.roleForbidden',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'workspace',
         statusCode: EnumWorkspaceStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumWorkspaceStatusCodeError[
+                EnumWorkspaceStatusCodeError.guardMissing
+            ],
         messagePath: 'workspace.error.guardMissing',
     },
 ];

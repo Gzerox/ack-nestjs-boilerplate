@@ -26,7 +26,7 @@ export const MfaTotpEnableRequestSchema =
                     'digit code from the new authenticator app, at most 32 characters',
                 example: '654321',
             }),
-    });
+    }).meta({ id: 'MfaTotpEnableRequest' });
 
 /** @public */
 export type MfaTotpEnableRequestDto = z.infer<

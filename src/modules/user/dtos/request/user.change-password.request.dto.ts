@@ -20,7 +20,7 @@ export const UserChangePasswordRequestSchema =
                     .alphanumeric(5)
                     .toUpperCase()}@@!123`,
             }),
-    });
+    }).meta({ id: 'UserChangePasswordRequest' });
 
 /** @public */
 export type UserChangePasswordRequestDto = z.infer<

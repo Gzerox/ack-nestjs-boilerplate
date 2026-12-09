@@ -14,7 +14,7 @@ export const UserListResponseSchema = UserSchema.omit({
     lastIpAddress: true,
     lastLoginFrom: true,
     lastLoginWith: true,
-});
+}).meta({ id: 'UserListResponse' });
 
 /** @public */
 export type UserListResponseDto = z.infer<typeof UserListResponseSchema>;

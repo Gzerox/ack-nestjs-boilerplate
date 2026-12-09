@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import type { Prisma } from '@generated/prisma-client/client';
 import { EnumRoleType } from '@generated/prisma-client/client';
 import { EnumRoleStatusCodeError } from '@modules/role/enums/role.status-code.enum';
@@ -40,15 +40,21 @@ export const RoleRank: IRoleRank = {
 };
 
 /** @public */
-export const RoleProtectedDocErrors: IDocResponseEntry[] = [
+export const RoleProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'role',
         statusCode: EnumRoleStatusCodeError.forbidden,
+        statusCodeKey:
+            EnumRoleStatusCodeError[EnumRoleStatusCodeError.forbidden],
         messagePath: 'role.error.forbidden',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'user',
         statusCode: EnumUserStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumUserStatusCodeError[EnumUserStatusCodeError.guardMissing],
         messagePath: 'user.error.guardMissing',
     },
 ];

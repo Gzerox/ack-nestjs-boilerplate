@@ -31,7 +31,8 @@ export const UserAddMobileNumberRequestSchema = UserCreateRequestSchema.pick({
                 description: 'Country calling code of the mobile number',
                 example: '62',
             }),
-    });
+    })
+    .meta({ id: 'UserAddMobileNumberRequest' });
 
 /** @public */
 export type UserAddMobileNumberRequestDto = z.infer<

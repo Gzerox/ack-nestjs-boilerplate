@@ -15,7 +15,7 @@ Exception classes, status codes, and the filter chain: `exceptions.md`, `excepti
 Nest runs guards bottom-up: the decorator nearest the method executes first, so a guard that reads state another guard sets sits above it. A misordered stack boots and answers the reading guard's `*GuardMissingException` on every request (Guards).
 
 ```typescript
-@Doc({ summary: '…' })                 // 1.  OpenAPI operation + global error kit
+@Doc({ summary: '…' })                 // 1.  OpenAPI operation, errors, and security; runs last
 @Response('example.action')            // 2.  @Response / @ResponsePagination / @ResponseFile
 @Header(name, value)                   // 3.  Static response header, when set
 @TermPolicyAcceptanceProtected(...)    // 4.  Term policy

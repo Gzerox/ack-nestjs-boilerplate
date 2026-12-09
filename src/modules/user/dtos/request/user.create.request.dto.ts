@@ -29,7 +29,7 @@ export const UserCreateRequestSchema = UserClaimUsernameRequestSchema.extend({
         description: 'Identifier of the user country',
         example: faker.database.mongodbObjectId(),
     }),
-});
+}).meta({ id: 'UserCreateRequest' });
 
 /** @public */
 export type UserCreateRequestDto = z.infer<typeof UserCreateRequestSchema>;

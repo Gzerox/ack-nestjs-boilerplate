@@ -4,7 +4,9 @@ import { UserCreateSocialRequestSchema } from '@modules/user/dtos/request/user.c
 
 /** @public */
 export const UserCreateSocialGithubRequestSchema =
-    UserCreateSocialRequestSchema.extend(AuthSocialGithubRequestSchema.shape);
+    UserCreateSocialRequestSchema.extend(
+        AuthSocialGithubRequestSchema.shape
+    ).meta({ id: 'UserCreateSocialGithubRequest' });
 
 /** @public */
 export type UserCreateSocialGithubRequestDto = z.infer<

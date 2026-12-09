@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { EnumRequestStatusCodeError } from '@common/request/enums/request.status-code.enum';
 
 /** @public */
@@ -19,10 +19,15 @@ export const RequestCustomTimeoutValueMetaKey =
 export const RequestEnvMetaKey = 'RequestEnvMetaKey';
 
 /** @public */
-export const RequestEnvProtectedDocErrors: IDocResponseEntry[] = [
+export const RequestEnvProtectedDocErrors: IDocErrorEntry[] = [
     {
         httpStatus: HttpStatus.NOT_FOUND,
+        module: 'request',
         statusCode: EnumRequestStatusCodeError.envNotAllowed,
+        statusCodeKey:
+            EnumRequestStatusCodeError[
+                EnumRequestStatusCodeError.envNotAllowed
+            ],
         messagePath: 'http.clientError.notFound',
     },
 ];

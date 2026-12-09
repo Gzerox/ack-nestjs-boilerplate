@@ -23,7 +23,7 @@ import { EnumUserStatusCodeError } from '@modules/user/enums/user.status-code.en
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { EnumWorkspaceMemberRole } from '@generated/prisma-client/client';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { WorkspaceGuard } from '@modules/workspace/guards/workspace.guard';
 
 describe('workspace.decorator', () => {
@@ -31,26 +31,36 @@ describe('workspace.decorator', () => {
         const userGuardMissing = {
             httpStatus: HttpStatus.UNAUTHORIZED,
             statusCode: EnumUserStatusCodeError.guardMissing,
+            module: 'user',
+            statusCodeKey: 'guardMissing',
             messagePath: 'user.error.guardMissing',
         };
         const headerMissing = {
             httpStatus: HttpStatus.BAD_REQUEST,
             statusCode: EnumWorkspaceStatusCodeError.headerMissing,
+            module: 'workspace',
+            statusCodeKey: 'headerMissing',
             messagePath: 'workspace.error.headerMissing',
         };
         const notFound = {
             httpStatus: HttpStatus.NOT_FOUND,
             statusCode: EnumWorkspaceStatusCodeError.notFound,
+            module: 'workspace',
+            statusCodeKey: 'notFound',
             messagePath: 'workspace.error.notFound',
         };
         const memberForbidden = {
             httpStatus: HttpStatus.FORBIDDEN,
             statusCode: EnumWorkspaceStatusCodeError.memberForbidden,
+            module: 'workspace',
+            statusCodeKey: 'memberForbidden',
             messagePath: 'workspace.error.memberForbidden',
         };
         const roleForbidden = {
             httpStatus: HttpStatus.FORBIDDEN,
             statusCode: EnumWorkspaceStatusCodeError.roleForbidden,
+            module: 'workspace',
+            statusCodeKey: 'roleForbidden',
             messagePath: 'workspace.error.roleForbidden',
         };
 
@@ -69,12 +79,29 @@ describe('workspace.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 headerMissing,
                 notFound,
                 userGuardMissing,
                 memberForbidden,
+            ]);
+        });
+
+        it('documents the workspace id header as required', () => {
+            const target = {} as Type<unknown>;
+            const descriptor: PropertyDescriptor = { value: vi.fn() };
+
+            WorkspaceProtected()(target, 'method', descriptor);
+
+            expect(
+                Reflect.getMetadata('swagger/apiParameters', descriptor.value)
+            ).toEqual([
+                expect.objectContaining({
+                    name: 'x-workspace-id',
+                    in: 'header',
+                    required: true,
+                }),
             ]);
         });
 
@@ -97,7 +124,7 @@ describe('workspace.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 headerMissing,
                 notFound,

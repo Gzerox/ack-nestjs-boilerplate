@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import { EnumUserStatusCodeError } from '@modules/user/enums/user.status-code.enum';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import type { Type } from '@nestjs/common';
 import { EnumRoleType } from '@generated/prisma-client/client';
@@ -41,16 +41,20 @@ describe('role.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored).toEqual([
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumRoleStatusCodeError.forbidden,
+                    module: 'role',
+                    statusCodeKey: 'forbidden',
                     messagePath: 'role.error.forbidden',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumUserStatusCodeError.guardMissing,
+                    module: 'user',
+                    statusCodeKey: 'guardMissing',
                     messagePath: 'user.error.guardMissing',
                 },
             ]);

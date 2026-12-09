@@ -8,7 +8,7 @@ export const MfaPasskeyRegisterResponseSchema =
         passkey: MfaPasskeyResponseSchema.meta({
             description: 'The registered passkey',
         }),
-    });
+    }).meta({ id: 'MfaPasskeyRegisterResponse' });
 
 /** @public */
 export type MfaPasskeyRegisterResponseDto = z.infer<

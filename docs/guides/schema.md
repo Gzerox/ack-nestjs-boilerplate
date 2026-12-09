@@ -31,27 +31,29 @@ This guide shows how to write the request and response schemas of a route and bi
 
 ## Steps
 
-1. Create the request schema in `src/modules/<module>/dtos/request/<module>.<action>.request.dto.ts`. One file holds one schema constant and the type inferred from it. The root is `z.strictObject`, every field has its constraints and a `.meta`, and free text a person types is trimmed and lower-cased. This is the claim-username request (`src/modules/user/dtos/request/user.claim-username.request.dto.ts`), with its imports:
+1. Create the request schema in `src/modules/<module>/dtos/request/<module>.<action>.request.dto.ts`. One file holds one schema constant and the type inferred from it. The root is `z.strictObject`, every field has its constraints and a `.meta`, free text a person types is trimmed and lower-cased, and the schema ends with `.meta({ id })`, the constant's name without `Schema` (step 2). This is the claim-username request (`src/modules/user/dtos/request/user.claim-username.request.dto.ts`), with its imports:
 
     ```typescript
     import { UserUsernameRegex } from '@modules/user/constants/user.constant';
     import { z } from 'zod';
 
     /** @public */
-    export const UserClaimUsernameRequestSchema = z.strictObject({
-        username: z
-            .string()
-            .trim()
-            .toLowerCase()
-            .min(3)
-            .max(50)
-            .regex(UserUsernameRegex)
-            .meta({
-                description: 'username to claim',
-                example: 'john_doe123',
-            })
-            .transform(value => value as Lowercase<string>),
-    });
+    export const UserClaimUsernameRequestSchema = z
+        .strictObject({
+            username: z
+                .string()
+                .trim()
+                .toLowerCase()
+                .min(3)
+                .max(50)
+                .regex(UserUsernameRegex)
+                .meta({
+                    description: 'username to claim',
+                    example: 'john_doe123',
+                })
+                .transform(value => value as Lowercase<string>),
+        })
+        .meta({ id: 'UserClaimUsernameRequest' });
 
     /** @public */
     export type UserClaimUsernameRequestDto = z.infer<
@@ -68,22 +70,32 @@ This guide shows how to write the request and response schemas of a route and bi
             example: faker.lorem.sentence().toLowerCase(),
         }),
         // ...
-    });
+    }).meta({ id: 'RoleCreateRequest' });
     ```
+
+    Name every body, response, and nested DTO schema with `.meta({ id })`: the id is the constant's name without `Schema`, and the schema appears once under `components.schemas` while every route references it. A derived schema carries its own id. A query or path param schema carries none, and neither does an alias of another schema (`UserCheckUsernameRequestSchema = UserClaimUsernameRequestSchema`). Nothing checks for two schemas under one id, so keep each id unique.
 
 3. Make an update request a full replace. Every editable field is required, and a field that may be empty is `.nullable()` so that `null` clears it. Do not build an update schema with `.partial()` (`src/modules/role/dtos/request/role.update.request.dto.ts`):
 
     ```typescript
-    export const RoleUpdateRequestSchema = z.strictObject({
-        description: z.string().trim().toLowerCase().max(500).nullable().meta({
-            description: 'Description of role; null clears it',
-            example: faker.lorem.sentence().toLowerCase(),
-        }),
-        type: z.enum([EnumRoleType.admin, EnumRoleType.user]).meta({
-            description: 'Representative for role type',
-            example: EnumRoleType.admin,
-        }),
-    });
+    export const RoleUpdateRequestSchema = z
+        .strictObject({
+            description: z
+                .string()
+                .trim()
+                .toLowerCase()
+                .max(500)
+                .nullable()
+                .meta({
+                    description: 'Description of role; null clears it',
+                    example: faker.lorem.sentence().toLowerCase(),
+                }),
+            type: z.enum([EnumRoleType.admin, EnumRoleType.user]).meta({
+                description: 'Representative for role type',
+                example: EnumRoleType.admin,
+            }),
+        })
+        .meta({ id: 'RoleUpdateRequest' });
     ```
 
 4. For a check too detailed for a chained method, such as an email or an id, import a validation from the `validations/` folder of the module that owns the value it checks, such as `DatabaseMongoIdSchema` for an id, or from `src/common/request/validations/` for a shape no other module owns, such as an email. A new validation goes in the owner's `validations/` folder, with its regex in that module's `<module>.constant.ts`. A validation file exports schema constants only. This is the database kit's id validation (`src/common/database/validations/database.mongo-id.validation.ts`), whose regex is `DatabaseMongoIdRegex` in the kit's `database.constant.ts`:
@@ -110,13 +122,15 @@ This guide shows how to write the request and response schemas of a route and bi
     export const RoleSchema = DatabaseResponseSchema.omit({
         deletedAt: true,
         deletedBy: true,
-    }).extend({
-        name: z.string().meta({
-            description: 'Name of role',
-            example: faker.person.jobTitle(),
-        }),
-        // ...
-    });
+    })
+        .extend({
+            name: z.string().meta({
+                description: 'Name of role',
+                example: faker.person.jobTitle(),
+            }),
+            // ...
+        })
+        .meta({ id: 'Role' });
 
     /** @public */
     export type RoleDto = z.infer<typeof RoleSchema>;
@@ -250,7 +264,7 @@ This guide shows how to write the request and response schemas of a route and bi
     pnpm test <module>
     ```
 
-2. Start the API with `pnpm start:dev`, open the Swagger UI at `/docs`, and read the route. Every field of both schemas shows its description and example, and the `data` of the success response lists only the response fields.
+2. Start the API with `pnpm start:dev`, open the Swagger UI at `/docs`, and read the route. Every field of both schemas shows its description and example, and the `data` of the success response lists only the response fields. Each body and response schema shows once under `components.schemas`, and the route references it.
 3. Send a body with an extra key. The route answers HTTP 422. The body carries the `statusCode` `50300`, the `statusCodeKey` `validation`, the module `request`, the message `There are validation errors.`, and an `errors` array. The unknown key is one entry with the key `unrecognizedKeys` and the property `body`, because a root issue on a whole-body binding takes the argument kind as its property ([Request Validation][ref-doc-concept-request-validation]).
 4. Send a path param that is not a 24-character hex id. The route answers 422 with the same envelope, and the `errors` entry names the parameter in `property`, such as `roleId`.
 

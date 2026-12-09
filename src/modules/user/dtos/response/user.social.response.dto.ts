@@ -7,12 +7,14 @@ export const UserSocialResponseSchema = DatabaseResponseSchema.pick({
     id: true,
     createdAt: true,
     updatedAt: true,
-}).extend({
-    provider: z.enum(EnumUserSocialProvider).meta({
-        description: 'Linked social provider',
-        example: EnumUserSocialProvider.socialGoogle,
-    }),
-});
+})
+    .extend({
+        provider: z.enum(EnumUserSocialProvider).meta({
+            description: 'Linked social provider',
+            example: EnumUserSocialProvider.socialGoogle,
+        }),
+    })
+    .meta({ id: 'UserSocialResponse' });
 
 /** @public */
 export type UserSocialResponseDto = z.infer<typeof UserSocialResponseSchema>;

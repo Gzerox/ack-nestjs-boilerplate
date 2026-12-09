@@ -9,41 +9,46 @@ import {
 import { EnumWorkspaceInviteExpiry } from '@modules/workspace/enums/workspace.enum';
 
 /** @public */
-export const WorkspaceInviteCreateRequestSchema = z.strictObject({
-    email: z
-        .string()
-        .trim()
-        .toLowerCase()
-        .max(100)
-        .pipe(RequestEmailSchema)
-        .meta({
-            description: 'Email of the person being invited',
-            example: faker.internet.email(),
-        })
-        .transform(value => value as Lowercase<string>),
-    workspaceRole: z
-        .enum([EnumWorkspaceMemberRole.admin, EnumWorkspaceMemberRole.member])
-        .meta({
+export const WorkspaceInviteCreateRequestSchema = z
+    .strictObject({
+        email: z
+            .string()
+            .trim()
+            .toLowerCase()
+            .max(100)
+            .pipe(RequestEmailSchema)
+            .meta({
+                description: 'Email of the person being invited',
+                example: faker.internet.email(),
+            })
+            .transform(value => value as Lowercase<string>),
+        workspaceRole: z
+            .enum([
+                EnumWorkspaceMemberRole.admin,
+                EnumWorkspaceMemberRole.member,
+            ])
+            .meta({
+                description:
+                    'Workspace role granted once the invite is accepted; owner can never be invited',
+                example: EnumWorkspaceMemberRole.member,
+            }),
+        projectId: DatabaseMongoIdSchema.optional().meta({
             description:
-                'Workspace role granted once the invite is accepted; owner can never be invited',
-            example: EnumWorkspaceMemberRole.member,
+                'Project to also join; must belong to the current workspace. Requires projectRole',
+            example: faker.database.mongodbObjectId(),
         }),
-    projectId: DatabaseMongoIdSchema.optional().meta({
-        description:
-            'Project to also join; must belong to the current workspace. Requires projectRole',
-        example: faker.database.mongodbObjectId(),
-    }),
-    projectRole: z.enum(EnumProjectMemberRole).optional().meta({
-        description:
-            'Project role granted on accept; required when projectId is set, otherwise omitted',
-        example: EnumProjectMemberRole.member,
-    }),
-    expiryDuration: z.enum(EnumWorkspaceInviteExpiry).optional().meta({
-        description:
-            'Invite expiry duration in days; omitted falls back to the configured default (currently 7 days)',
-        example: EnumWorkspaceInviteExpiry.sevenDays,
-    }),
-});
+        projectRole: z.enum(EnumProjectMemberRole).optional().meta({
+            description:
+                'Project role granted on accept; required when projectId is set, otherwise omitted',
+            example: EnumProjectMemberRole.member,
+        }),
+        expiryDuration: z.enum(EnumWorkspaceInviteExpiry).optional().meta({
+            description:
+                'Invite expiry duration in days; omitted falls back to the configured default (currently 7 days)',
+            example: EnumWorkspaceInviteExpiry.sevenDays,
+        }),
+    })
+    .meta({ id: 'WorkspaceInviteCreateRequest' });
 
 /** @public */
 export type WorkspaceInviteCreateRequestDto = z.infer<

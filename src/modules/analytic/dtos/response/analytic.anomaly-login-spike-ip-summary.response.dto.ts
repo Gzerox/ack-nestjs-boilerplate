@@ -15,7 +15,7 @@ export const AnalyticAnomalyLoginSpikeIpSummaryResponseSchema =
                 description: 'Thresholds the detector applied',
                 example: { minUniqueAccounts: 5 },
             }),
-    });
+    }).meta({ id: 'AnalyticAnomalyLoginSpikeIpSummaryResponse' });
 
 /** @public */
 export type AnalyticAnomalyLoginSpikeIpSummaryResponseDto = z.infer<

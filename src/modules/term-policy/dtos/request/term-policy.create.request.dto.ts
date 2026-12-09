@@ -8,7 +8,7 @@ export const TermPolicyCreateRequestSchema =
     TermPolicyAcceptRequestSchema.extend({
         contents: TermPolicyContentsRequestSchema.shape.contents,
         version: TermPolicyContentPresignRequestSchema.shape.version,
-    });
+    }).meta({ id: 'TermPolicyCreateRequest' });
 
 /** @public */
 export type TermPolicyCreateRequestDto = z.infer<

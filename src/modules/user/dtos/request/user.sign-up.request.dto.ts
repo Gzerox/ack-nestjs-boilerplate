@@ -10,40 +10,44 @@ import {
 /** @public */
 export const UserSignUpRequestSchema = UserCreateRequestSchema.omit({
     roleId: true,
-}).extend({
-    password: z
-        .string()
-        .min(UserPasswordMinLength)
-        .max(UserPasswordMaxLength)
-        .meta({
-            description: 'string password',
-            example: `${faker.string.alphanumeric(5).toLowerCase()}${faker.string
-                .alphanumeric(5)
-                .toUpperCase()}@@!123`,
+})
+    .extend({
+        password: z
+            .string()
+            .min(UserPasswordMinLength)
+            .max(UserPasswordMaxLength)
+            .meta({
+                description: 'string password',
+                example: `${faker.string.alphanumeric(5).toLowerCase()}${faker.string
+                    .alphanumeric(5)
+                    .toUpperCase()}@@!123`,
+            }),
+        marketing: z.boolean().meta({
+            description: 'boolean marketing',
+            example: true,
         }),
-    marketing: z.boolean().meta({
-        description: 'boolean marketing',
-        example: true,
-    }),
-    cookies: z.boolean().meta({
-        description: 'boolean cookies',
-        example: true,
-    }),
-    from: z.enum([EnumUserSignUpFrom.mobile, EnumUserSignUpFrom.website]).meta({
-        description: 'enum user sign up from',
-        example: EnumUserSignUpFrom.mobile,
-    }),
-    inviteToken: z
-        .string()
-        .min(1)
-        .max(200)
-        .optional()
-        .meta({
-            description:
-                'Optional plain workspace invite token. When provided, the account joins the invited workspace instead of getting a personal one. At most 200 characters',
-            example: faker.string.alphanumeric(100),
+        cookies: z.boolean().meta({
+            description: 'boolean cookies',
+            example: true,
         }),
-});
+        from: z
+            .enum([EnumUserSignUpFrom.mobile, EnumUserSignUpFrom.website])
+            .meta({
+                description: 'enum user sign up from',
+                example: EnumUserSignUpFrom.mobile,
+            }),
+        inviteToken: z
+            .string()
+            .min(1)
+            .max(200)
+            .optional()
+            .meta({
+                description:
+                    'Optional plain workspace invite token. When provided, the account joins the invited workspace instead of getting a personal one. At most 200 characters',
+                example: faker.string.alphanumeric(100),
+            }),
+    })
+    .meta({ id: 'UserSignUpRequest' });
 
 /** @public */
 export type UserSignUpRequestDto = z.infer<typeof UserSignUpRequestSchema>;

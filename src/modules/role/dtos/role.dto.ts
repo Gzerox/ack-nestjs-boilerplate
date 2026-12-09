@@ -8,25 +8,27 @@ import { PolicySchema } from '@modules/policy/dtos/policy.dto';
 export const RoleSchema = DatabaseResponseSchema.omit({
     deletedAt: true,
     deletedBy: true,
-}).extend({
-    name: z.string().meta({
-        description: 'Name of role',
-        example: faker.person.jobTitle(),
-    }),
-    description: z.string().max(500).nullable().meta({
-        description: 'Description of role',
-        example: faker.lorem.sentence(),
-    }),
-    type: z.enum(EnumRoleType).meta({
-        description: 'Representative for role type',
-        example: EnumRoleType.admin,
-    }),
-    policies: z.array(PolicySchema).meta({
-        description: 'Policies granted by this role',
-        default: [],
-        example: [],
-    }),
-});
+})
+    .extend({
+        name: z.string().meta({
+            description: 'Name of role',
+            example: faker.person.jobTitle(),
+        }),
+        description: z.string().max(500).nullable().meta({
+            description: 'Description of role',
+            example: faker.lorem.sentence(),
+        }),
+        type: z.enum(EnumRoleType).meta({
+            description: 'Representative for role type',
+            example: EnumRoleType.admin,
+        }),
+        policies: z.array(PolicySchema).meta({
+            description: 'Policies granted by this role',
+            default: [],
+            example: [],
+        }),
+    })
+    .meta({ id: 'Role' });
 
 /** @public */
 export type RoleDto = z.infer<typeof RoleSchema>;

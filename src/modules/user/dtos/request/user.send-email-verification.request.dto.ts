@@ -5,7 +5,7 @@ import { UserLoginRequestSchema } from '@modules/user/dtos/request/user.login.re
 export const UserSendEmailVerificationRequestSchema =
     UserLoginRequestSchema.pick({
         email: true,
-    });
+    }).meta({ id: 'UserSendEmailVerificationRequest' });
 
 /** @public */
 export type UserSendEmailVerificationRequestDto = z.infer<

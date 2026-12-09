@@ -8,7 +8,7 @@ export const ApiKeyCreateResponseSchema = ApiKeyResponseSchema.extend({
         description: 'Secret key of ApiKey, only show at once',
         example: faker.string.alphanumeric(20),
     }),
-});
+}).meta({ id: 'ApiKeyCreateResponse' });
 
 /** @public */
 export type ApiKeyCreateResponseDto = z.infer<

@@ -3,7 +3,9 @@ import { UserForgotPasswordResetRequestSchema } from '@modules/user/dtos/request
 
 /** @public */
 export const UserResetPasswordGenerateMfaRequestSchema =
-    UserForgotPasswordResetRequestSchema.pick({ token: true });
+    UserForgotPasswordResetRequestSchema.pick({ token: true }).meta({
+        id: 'UserResetPasswordGenerateMfaRequest',
+    });
 
 /** @public */
 export type UserResetPasswordGenerateMfaRequestDto = z.infer<

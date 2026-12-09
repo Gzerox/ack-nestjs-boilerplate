@@ -13,7 +13,7 @@ export const UserRefResponseSchema = UserSchema.pick({
     name: true,
     username: true,
     photo: true,
-});
+}).meta({ id: 'UserRefResponse' });
 
 /** @public */
 export type UserRefResponseDto = z.infer<typeof UserRefResponseSchema>;

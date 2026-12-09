@@ -10,28 +10,30 @@ import { TermPolicyContentSchema } from '@modules/term-policy/dtos/term-policy.c
 export const TermPolicyResponseSchema = DatabaseResponseSchema.omit({
     deletedAt: true,
     deletedBy: true,
-}).extend({
-    type: z.enum(EnumTermPolicyType).meta({
-        description: 'Type of terms or policy',
-        example: EnumTermPolicyType.termsOfService,
-    }),
-    status: z.enum(EnumTermPolicyStatus).meta({
-        description: 'Status of terms or policy',
-        example: EnumTermPolicyStatus.draft,
-    }),
-    contents: z.array(TermPolicyContentSchema).meta({
-        description: 'Localized contents of the terms or policy',
-        example: [],
-    }),
-    version: z.number().meta({
-        description: 'Version of the terms or policy',
-        example: 1,
-    }),
-    publishedAt: z.date().nullable().meta({
-        description: 'Published date of the terms or policy',
-        example: '2023-01-01T00:00:00.000Z',
-    }),
-});
+})
+    .extend({
+        type: z.enum(EnumTermPolicyType).meta({
+            description: 'Type of terms or policy',
+            example: EnumTermPolicyType.termsOfService,
+        }),
+        status: z.enum(EnumTermPolicyStatus).meta({
+            description: 'Status of terms or policy',
+            example: EnumTermPolicyStatus.draft,
+        }),
+        contents: z.array(TermPolicyContentSchema).meta({
+            description: 'Localized contents of the terms or policy',
+            example: [],
+        }),
+        version: z.number().meta({
+            description: 'Version of the terms or policy',
+            example: 1,
+        }),
+        publishedAt: z.date().nullable().meta({
+            description: 'Published date of the terms or policy',
+            example: '2023-01-01T00:00:00.000Z',
+        }),
+    })
+    .meta({ id: 'TermPolicyResponse' });
 
 /** @public */
 export type TermPolicyResponseDto = z.infer<typeof TermPolicyResponseSchema>;

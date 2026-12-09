@@ -1,25 +1,34 @@
 import { HttpStatus } from '@nestjs/common';
 import { z } from 'zod';
+import { createSchema } from 'zod-openapi';
 import { EnumAwsStatusCodeError } from '@common/aws/enums/aws.status-code.enum';
 import { EnumDatabaseStatusCodeError } from '@common/database/enums/database.status-code.enum';
 import { EnumRequestStatusCodeError } from '@common/request/enums/request.status-code.enum';
 import { EnumRedisStatusCodeError } from '@common/redis/enums/redis.status-code.enum';
-import { Doc, DocErrors } from '@common/doc/decorators/doc.decorator';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
-import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
+import {
+    Doc,
+    DocErrors,
+    DocSecurity,
+    DocSuccess,
+} from '@common/doc/decorators/doc.decorator';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
+import {
+    DocResponseEntryMetaKey,
+    DocSecurityMetaKey,
+} from '@common/doc/constants/doc.constant';
 import { getHeaderParameterNames } from '@test/unit/helpers/test.unit.decorator.helper';
+import { ResponseErrorSchema } from '@common/response/dtos/response.error.dto';
 import { EnumRequestHeader } from '@common/request/enums/request.enum';
 
 const ApiResponseMetaKey = 'swagger/apiResponse';
 const ApiOperationMetaKey = 'swagger/apiOperation';
 const ApiParametersMetaKey = 'swagger/apiParameters';
+const ApiSecurityMetaKey = 'swagger/apiSecurity';
 
 interface IApiResponseEntry {
     description: string;
-    schema?: {
-        properties?: Record<string, { example?: unknown; type?: string }>;
-    };
-    examples?: Record<string, { summary: string; value: unknown }>;
+    standardSchema?: z.ZodObject;
+    content?: Record<string, { schema: unknown; examples: unknown }>;
 }
 
 interface IMethodDescriptor {
@@ -27,246 +36,96 @@ interface IMethodDescriptor {
 }
 
 describe('doc.decorator', () => {
+    const required: IDocErrorEntry = {
+        httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
+        statusCode: 11,
+        statusCodeKey: 'required',
+        messagePath: 'apiKey.error.required',
+    };
+    const invalid: IDocErrorEntry = {
+        ...required,
+        statusCode: 12,
+        statusCodeKey: 'invalid',
+        messagePath: 'apiKey.error.invalid',
+    };
+    const notFound: IDocErrorEntry = {
+        httpStatus: HttpStatus.NOT_FOUND,
+        module: 'user',
+        statusCode: 13,
+        statusCodeKey: 'notFound',
+        messagePath: 'user.error.notFound',
+    };
+
     describe('DocErrors', () => {
-        it('records every entry under the entry metadata key in the given order', () => {
-            const descriptor: IMethodDescriptor = { value: vi.fn() };
-            const notFound: IDocResponseEntry = {
-                httpStatus: HttpStatus.NOT_FOUND,
-                statusCode: 11,
-                messagePath: 'user.error.notFound',
-            };
-            const forbidden: IDocResponseEntry = {
-                httpStatus: HttpStatus.FORBIDDEN,
-                statusCode: 12,
-                messagePath: 'user.error.forbidden',
-            };
-
-            DocErrors(notFound, forbidden)({}, 'exampleMethod', descriptor);
-
-            const stored = Reflect.getMetadata(
-                DocResponseEntryMetaKey,
-                descriptor.value
-            ) as IDocResponseEntry[];
-            expect(stored).toEqual([notFound, forbidden]);
-
-            const responses = Reflect.getMetadata(
-                ApiResponseMetaKey,
-                descriptor.value
-            ) as Record<number, IApiResponseEntry>;
-            expect(responses[HttpStatus.NOT_FOUND]).toBeDefined();
-            expect(responses[HttpStatus.FORBIDDEN]).toBeDefined();
-        });
-
-        it('records two entries at one status in order and documents one example per messagePath', () => {
-            const descriptor: IMethodDescriptor = { value: vi.fn() };
-            const first: IDocResponseEntry = {
-                httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
-                statusCode: 13,
-                messagePath: 'user.error.first',
-            };
-            const second: IDocResponseEntry = {
-                httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
-                statusCode: 14,
-                messagePath: 'user.error.second',
-            };
-
-            DocErrors(first, second)({}, 'exampleMethod', descriptor);
-
-            const stored = Reflect.getMetadata(
-                DocResponseEntryMetaKey,
-                descriptor.value
-            ) as IDocResponseEntry[];
-            expect(stored).toEqual([first, second]);
-
-            const responses = Reflect.getMetadata(
-                ApiResponseMetaKey,
-                descriptor.value
-            ) as Record<number, IApiResponseEntry>;
-            expect(
-                Object.keys(
-                    responses[HttpStatus.UNPROCESSABLE_ENTITY]!.examples ?? {}
-                )
-            ).toEqual(['user.error.first', 'user.error.second']);
-        });
-
-        it('records no metadata and applies no response decorator', () => {
+        it('records every entry in the given order and writes no response', () => {
             const descriptor: IMethodDescriptor = { value: vi.fn() };
 
-            DocErrors()({}, 'exampleMethod', descriptor);
+            DocErrors(required, notFound)({}, 'exampleMethod', descriptor);
 
             expect(
                 Reflect.getMetadata(DocResponseEntryMetaKey, descriptor.value)
-            ).toBeUndefined();
+            ).toEqual([required, notFound]);
             expect(
                 Reflect.getMetadata(ApiResponseMetaKey, descriptor.value)
             ).toBeUndefined();
         });
 
-        it('records the entry and documents a plain schema with a first-time description', () => {
+        it('appends to the recorded entries and records a repeated entry once', () => {
             const descriptor: IMethodDescriptor = { value: vi.fn() };
 
-            DocErrors({
-                httpStatus: HttpStatus.NOT_FOUND,
-                statusCode: 50401,
-                messagePath: 'user.error.notFound',
-            })({}, 'exampleMethod', descriptor);
+            DocErrors(required)({}, 'exampleMethod', descriptor);
+            DocErrors(required, invalid)({}, 'exampleMethod', descriptor);
 
-            const stored = Reflect.getMetadata(
-                DocResponseEntryMetaKey,
-                descriptor.value
-            ) as IDocResponseEntry[];
-            expect(stored).toEqual([
-                {
-                    statusCode: 50401,
-                    messagePath: 'user.error.notFound',
-                    httpStatus: HttpStatus.NOT_FOUND,
-                },
-            ]);
-
-            const responses = Reflect.getMetadata(
-                ApiResponseMetaKey,
-                descriptor.value
-            ) as Record<number, IApiResponseEntry>;
-            const entry = responses[HttpStatus.NOT_FOUND]!;
-            expect(entry.description).toBe(HttpStatus.NOT_FOUND.toString());
-            expect(entry.examples).toBeUndefined();
-            expect(entry.schema?.properties?.metadata?.example).toBeDefined();
-            expect(entry.schema?.properties?.data).toBeUndefined();
-        });
-
-        it('extends the base schema with a data schema when entry.schema is given', () => {
-            const descriptor: IMethodDescriptor = { value: vi.fn() };
-
-            DocErrors({
-                httpStatus: HttpStatus.OK,
-                statusCode: 1,
-                messagePath: 'user.success.found',
-                schema: z.object({ count: z.number() }),
-            })({}, 'exampleMethod', descriptor);
-
-            const responses = Reflect.getMetadata(
-                ApiResponseMetaKey,
-                descriptor.value
-            ) as Record<number, IApiResponseEntry>;
             expect(
-                responses[HttpStatus.OK]!.schema?.properties?.data
-            ).toBeDefined();
+                Reflect.getMetadata(DocResponseEntryMetaKey, descriptor.value)
+            ).toEqual([required, invalid]);
         });
+    });
 
-        it('documents a custom baseSchema with no metadata field as having no metadata example', () => {
+    describe('DocSecurity', () => {
+        it('appends the scheme name and writes no security requirement', () => {
             const descriptor: IMethodDescriptor = { value: vi.fn() };
-            const baseSchema = z.object({
-                statusCode: z.number(),
-                message: z.string(),
-            });
 
-            DocErrors({
-                httpStatus: HttpStatus.BAD_REQUEST,
-                statusCode: 2,
-                messagePath: 'user.error.custom',
-                baseSchema,
-            })({}, 'exampleMethod', descriptor);
+            DocSecurity('xApiKey')({}, 'exampleMethod', descriptor);
+            DocSecurity('accessToken')({}, 'exampleMethod', descriptor);
 
-            const responses = Reflect.getMetadata(
-                ApiResponseMetaKey,
-                descriptor.value
-            ) as Record<number, IApiResponseEntry>;
             expect(
-                responses[HttpStatus.BAD_REQUEST]!.schema?.properties?.metadata
+                Reflect.getMetadata(DocSecurityMetaKey, descriptor.value)
+            ).toEqual(['xApiKey', 'accessToken']);
+            expect(
+                Reflect.getMetadata(ApiSecurityMetaKey, descriptor.value)
             ).toBeUndefined();
         });
+    });
 
-        it('does not duplicate an entry already stored at the same httpStatus:statusCode:messagePath key', () => {
+    describe('DocSuccess', () => {
+        it('writes the envelope with the route status and message path as examples', () => {
             const descriptor: IMethodDescriptor = { value: vi.fn() };
-            Reflect.defineMetadata(
-                DocResponseEntryMetaKey,
-                [
-                    {
-                        httpStatus: HttpStatus.BAD_REQUEST,
-                        statusCode: 3,
-                        messagePath: 'user.error.duplicate',
-                    },
-                ],
-                descriptor.value
-            );
 
-            DocErrors({
-                httpStatus: HttpStatus.BAD_REQUEST,
-                statusCode: 3,
-                messagePath: 'user.error.duplicate',
+            DocSuccess({
+                httpStatus: HttpStatus.CREATED,
+                messagePath: 'user.create',
+                schema: z.object({
+                    statusCode: z.number(),
+                    message: z.string(),
+                    data: z.object({ id: z.string() }),
+                }),
             })({}, 'exampleMethod', descriptor);
-
-            const stored = Reflect.getMetadata(
-                DocResponseEntryMetaKey,
-                descriptor.value
-            ) as IDocResponseEntry[];
-            expect(stored).toHaveLength(1);
-        });
-
-        it('emits an empty description, keeping both entries in the metadata list', () => {
-            const descriptor: IMethodDescriptor = { value: vi.fn() };
-            Reflect.defineMetadata(
-                DocResponseEntryMetaKey,
-                [
-                    {
-                        httpStatus: HttpStatus.BAD_REQUEST,
-                        statusCode: 4,
-                        messagePath: 'user.error.first',
-                    },
-                ],
-                descriptor.value
-            );
-
-            DocErrors({
-                httpStatus: HttpStatus.BAD_REQUEST,
-                statusCode: 5,
-                messagePath: 'user.error.second',
-            })({}, 'exampleMethod', descriptor);
-
-            const stored = Reflect.getMetadata(
-                DocResponseEntryMetaKey,
-                descriptor.value
-            ) as IDocResponseEntry[];
-            expect(stored).toHaveLength(2);
 
             const responses = Reflect.getMetadata(
                 ApiResponseMetaKey,
                 descriptor.value
             ) as Record<number, IApiResponseEntry>;
-            expect(responses[HttpStatus.BAD_REQUEST]!.description).toBe('');
-        });
-
-        it('documents a shared envelope schema with one named example per messagePath', () => {
-            const descriptor: IMethodDescriptor = { value: vi.fn() };
-
-            DocErrors(
-                {
-                    httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
-                    statusCode: 6,
-                    messagePath: 'user.error.a',
-                },
-                {
-                    httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
-                    statusCode: 7,
-                    messagePath: 'user.error.b',
-                }
-            )({}, 'exampleMethod', descriptor);
-
-            const responses = Reflect.getMetadata(
-                ApiResponseMetaKey,
-                descriptor.value
-            ) as Record<number, IApiResponseEntry>;
-            const entry = responses[HttpStatus.UNPROCESSABLE_ENTITY]!;
-            expect(entry.examples).toBeDefined();
-            expect(Object.keys(entry.examples ?? {})).toEqual([
-                'user.error.a',
-                'user.error.b',
-            ]);
-            expect(entry.examples?.['user.error.a']).toMatchObject({
-                summary: `6 — user.error.a`,
-                value: {
-                    statusCode: 6,
-                    message: 'user.error.a',
+            const response = responses[HttpStatus.CREATED]!;
+            expect(response.description).toBe('Created');
+            expect(
+                createSchema(response.standardSchema!, { io: 'output' }).schema
+            ).toMatchObject({
+                properties: {
+                    statusCode: { example: HttpStatus.CREATED },
+                    message: { example: 'user.create' },
+                    data: { properties: { id: { type: 'string' } } },
                 },
             });
         });
@@ -307,132 +166,201 @@ describe('doc.decorator', () => {
             const stored = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 descriptor.value
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
             expect(stored.length).toBeGreaterThan(1);
         });
 
-        it('documents the redis kit error at the status their exceptions answer', () => {
+        it('writes one response per status, each recorded error as one inline example', () => {
             const descriptor: IMethodDescriptor = { value: vi.fn() };
 
-            Doc()({}, 'exampleMethod', descriptor);
-
-            const stored = Reflect.getMetadata(
-                DocResponseEntryMetaKey,
-                descriptor.value
-            ) as IDocResponseEntry[];
-            expect(stored).toEqual(
-                expect.arrayContaining([
-                    expect.objectContaining({
-                        httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
-                        statusCode: EnumRedisStatusCodeError.unavailable,
-                        messagePath: 'redis.error.unavailable',
-                    }),
-                ])
+            DocErrors(required)({}, 'exampleMethod', descriptor);
+            DocErrors(required, invalid, notFound)(
+                {},
+                'exampleMethod',
+                descriptor
             );
-        });
-
-        it('documents the database kit error at the status its exception answers', () => {
-            const descriptor: IMethodDescriptor = { value: vi.fn() };
-
             Doc()({}, 'exampleMethod', descriptor);
-
-            const stored = Reflect.getMetadata(
-                DocResponseEntryMetaKey,
-                descriptor.value
-            ) as IDocResponseEntry[];
-            expect(stored).toEqual(
-                expect.arrayContaining([
-                    expect.objectContaining({
-                        httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
-                        statusCode: EnumDatabaseStatusCodeError.unavailable,
-                        messagePath: 'database.error.unavailable',
-                    }),
-                ])
-            );
-        });
-
-        it('documents the aws kit error at the status its exception answers', () => {
-            const descriptor: IMethodDescriptor = { value: vi.fn() };
-
-            Doc()({}, 'exampleMethod', descriptor);
-
-            const stored = Reflect.getMetadata(
-                DocResponseEntryMetaKey,
-                descriptor.value
-            ) as IDocResponseEntry[];
-            expect(stored).toEqual(
-                expect.arrayContaining([
-                    expect.objectContaining({
-                        httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
-                        statusCode: EnumAwsStatusCodeError.unavailable,
-                        messagePath: 'aws.error.unavailable',
-                    }),
-                ])
-            );
-        });
-
-        it('documents the request guard and context missing errors as 500', () => {
-            const descriptor: IMethodDescriptor = { value: vi.fn() };
-
-            Doc()({}, 'exampleMethod', descriptor);
-
-            const stored = Reflect.getMetadata(
-                DocResponseEntryMetaKey,
-                descriptor.value
-            ) as IDocResponseEntry[];
-            expect(stored).toEqual(
-                expect.arrayContaining([
-                    expect.objectContaining({
-                        httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
-                        statusCode: EnumRequestStatusCodeError.contextMissing,
-                        messagePath: 'request.error.contextMissing',
-                    }),
-                ])
-            );
-        });
-
-        it('documents every entry the errors option lists after the global kit', () => {
-            const descriptor: IMethodDescriptor = { value: vi.fn() };
-
-            Doc({
-                summary: 'test operation',
-                errors: [
-                    {
-                        httpStatus: HttpStatus.BAD_REQUEST,
-                        statusCode: 9,
-                        messagePath: 'user.error.invalid',
-                    },
-                    {
-                        httpStatus: HttpStatus.FORBIDDEN,
-                        statusCode: 10,
-                        messagePath: 'user.error.forbidden',
-                    },
-                ],
-            })({}, 'exampleMethod', descriptor);
-
-            const stored = Reflect.getMetadata(
-                DocResponseEntryMetaKey,
-                descriptor.value
-            ) as IDocResponseEntry[];
-            expect(stored.slice(-2)).toEqual([
-                {
-                    statusCode: 9,
-                    messagePath: 'user.error.invalid',
-                    httpStatus: HttpStatus.BAD_REQUEST,
-                },
-                {
-                    statusCode: 10,
-                    messagePath: 'user.error.forbidden',
-                    httpStatus: HttpStatus.FORBIDDEN,
-                },
-            ]);
 
             const responses = Reflect.getMetadata(
                 ApiResponseMetaKey,
                 descriptor.value
             ) as Record<number, IApiResponseEntry>;
-            expect(responses[HttpStatus.BAD_REQUEST]).toBeDefined();
-            expect(responses[HttpStatus.FORBIDDEN]).toBeDefined();
+            expect(responses[HttpStatus.UNAUTHORIZED]).toEqual({
+                description: 'Unauthorized',
+                standardSchema: ResponseErrorSchema,
+                examples: {
+                    'apiKey.error.required': {
+                        summary: '11 — apiKey.error.required',
+                        value: {
+                            statusCode: 11,
+                            statusCodeKey: 'required',
+                            module: 'apiKey',
+                            message: 'apiKey.error.required',
+                        },
+                    },
+                    'apiKey.error.invalid': {
+                        summary: '12 — apiKey.error.invalid',
+                        value: {
+                            statusCode: 12,
+                            statusCodeKey: 'invalid',
+                            module: 'apiKey',
+                            message: 'apiKey.error.invalid',
+                        },
+                    },
+                },
+            });
+            expect(responses[HttpStatus.NOT_FOUND]).toEqual({
+                description: 'Not Found',
+                standardSchema: ResponseErrorSchema,
+                examples: {
+                    'user.error.notFound': {
+                        summary: '13 — user.error.notFound',
+                        value: {
+                            statusCode: 13,
+                            statusCodeKey: 'notFound',
+                            module: 'user',
+                            message: 'user.error.notFound',
+                        },
+                    },
+                },
+            });
+        });
+
+        it('writes the validation example with no errors sample', () => {
+            const descriptor: IMethodDescriptor = { value: vi.fn() };
+
+            Doc()({}, 'exampleMethod', descriptor);
+
+            const responses = Reflect.getMetadata(
+                ApiResponseMetaKey,
+                descriptor.value
+            ) as Record<
+                number,
+                { examples: Record<string, { value: unknown }> }
+            >;
+            expect(
+                responses[HttpStatus.UNPROCESSABLE_ENTITY]!.examples[
+                    'request.error.validation'
+                ]!.value
+            ).toEqual({
+                statusCode: EnumRequestStatusCodeError.validation,
+                statusCodeKey: 'validation',
+                module: 'request',
+                message: 'request.error.validation',
+            });
+        });
+
+        it.each([
+            ['both schemes', ['xApiKey', 'accessToken']],
+            ['the one scheme', ['xApiKey']],
+        ])(
+            'writes one security requirement holding %s recorded',
+            (_label, names) => {
+                const descriptor: IMethodDescriptor = { value: vi.fn() };
+                for (const name of names) {
+                    DocSecurity(name)({}, 'exampleMethod', descriptor);
+                }
+
+                Doc()({}, 'exampleMethod', descriptor);
+
+                const security = Reflect.getMetadata(
+                    ApiSecurityMetaKey,
+                    descriptor.value
+                ) as Record<string, string[]>[];
+                expect(security).toHaveLength(1);
+                expect(Object.keys(security[0]!)).toEqual(names);
+            }
+        );
+
+        it('writes no security requirement when no scheme is recorded', () => {
+            const descriptor: IMethodDescriptor = { value: vi.fn() };
+
+            Doc()({}, 'exampleMethod', descriptor);
+
+            expect(
+                Reflect.getMetadata(ApiSecurityMetaKey, descriptor.value)
+            ).toBeUndefined();
+        });
+
+        it.each([
+            [
+                HttpStatus.SERVICE_UNAVAILABLE,
+                'redis',
+                EnumRedisStatusCodeError.unavailable,
+                'unavailable',
+                'redis.error.unavailable',
+            ],
+            [
+                HttpStatus.SERVICE_UNAVAILABLE,
+                'database',
+                EnumDatabaseStatusCodeError.unavailable,
+                'unavailable',
+                'database.error.unavailable',
+            ],
+            [
+                HttpStatus.SERVICE_UNAVAILABLE,
+                'aws',
+                EnumAwsStatusCodeError.unavailable,
+                'unavailable',
+                'aws.error.unavailable',
+            ],
+            [
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                'request',
+                EnumRequestStatusCodeError.contextMissing,
+                'contextMissing',
+                'request.error.contextMissing',
+            ],
+            [
+                HttpStatus.TOO_MANY_REQUESTS,
+                'http',
+                HttpStatus.TOO_MANY_REQUESTS,
+                'tooManyRequests',
+                'http.429',
+            ],
+        ])(
+            'records the global error at status %i of module %s',
+            (httpStatus, module, statusCode, statusCodeKey, messagePath) => {
+                const descriptor: IMethodDescriptor = { value: vi.fn() };
+
+                Doc()({}, 'exampleMethod', descriptor);
+
+                expect(
+                    Reflect.getMetadata(
+                        DocResponseEntryMetaKey,
+                        descriptor.value
+                    )
+                ).toContainEqual({
+                    httpStatus,
+                    module,
+                    statusCode,
+                    statusCodeKey,
+                    messagePath,
+                });
+            }
+        );
+
+        it('documents every entry the errors option lists after the global kit', () => {
+            const descriptor: IMethodDescriptor = { value: vi.fn() };
+
+            Doc({ summary: 'test operation', errors: [required, notFound] })(
+                {},
+                'exampleMethod',
+                descriptor
+            );
+
+            const stored = Reflect.getMetadata(
+                DocResponseEntryMetaKey,
+                descriptor.value
+            ) as IDocErrorEntry[];
+            expect(stored.slice(-2)).toEqual([required, notFound]);
+
+            const responses = Reflect.getMetadata(
+                ApiResponseMetaKey,
+                descriptor.value
+            ) as Record<number, IApiResponseEntry>;
+            expect(responses[HttpStatus.UNAUTHORIZED]).toBeDefined();
+            expect(responses[HttpStatus.NOT_FOUND]).toBeDefined();
         });
 
         it('documents no endpoint error when the errors option is absent', () => {
@@ -446,12 +374,6 @@ describe('doc.decorator', () => {
             ) as Record<number, IApiResponseEntry>;
             expect(responses[HttpStatus.BAD_REQUEST]).toBeUndefined();
             expect(responses[HttpStatus.FORBIDDEN]).toBeUndefined();
-        });
-
-        it('applies with no options given', () => {
-            const descriptor: IMethodDescriptor = { value: vi.fn() };
-
-            expect(() => Doc()({}, 'exampleMethod', descriptor)).not.toThrow();
         });
     });
 });

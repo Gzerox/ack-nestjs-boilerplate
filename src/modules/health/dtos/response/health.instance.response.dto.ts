@@ -53,7 +53,7 @@ export const HealthInstanceResponseSchema = HealthResponseSchema.extend({
             },
         },
     }),
-});
+}).meta({ id: 'HealthInstanceResponse' });
 
 /** @public */
 export type HealthInstanceResponseDto = z.infer<

@@ -3,13 +3,15 @@ import { faker } from '@faker-js/faker';
 import { DatabaseMongoIdSchema } from '@common/database/validations/database.mongo-id.validation';
 
 /** @public */
-export const WorkspaceSwitchRequestSchema = z.strictObject({
-    workspaceId: DatabaseMongoIdSchema.meta({
-        description:
-            'Workspace to switch into; caller must already be a member',
-        example: faker.database.mongodbObjectId(),
-    }),
-});
+export const WorkspaceSwitchRequestSchema = z
+    .strictObject({
+        workspaceId: DatabaseMongoIdSchema.meta({
+            description:
+                'Workspace to switch into; caller must already be a member',
+            example: faker.database.mongodbObjectId(),
+        }),
+    })
+    .meta({ id: 'WorkspaceSwitchRequest' });
 
 /** @public */
 export type WorkspaceSwitchRequestDto = z.infer<

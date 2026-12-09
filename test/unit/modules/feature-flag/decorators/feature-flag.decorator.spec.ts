@@ -1,6 +1,6 @@
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
-import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
+import type { IDocErrorEntry } from '@common/doc/interfaces/doc.interface';
 import { HttpStatus } from '@nestjs/common';
 import { FeatureFlagKeyPathMetaKey } from '@modules/feature-flag/constants/feature-flag.constant';
 import { EnumFeatureFlagKey } from '@modules/feature-flag/enums/feature-flag.enum';
@@ -41,17 +41,21 @@ describe('feature-flag.decorator', () => {
             const entries = Reflect.getMetadata(
                 DocResponseEntryMetaKey,
                 handler
-            ) as IDocResponseEntry[];
+            ) as IDocErrorEntry[];
 
             expect(entries).toEqual([
                 {
                     httpStatus: HttpStatus.NOT_FOUND,
                     statusCode: EnumFeatureFlagStatusCodeError.disabled,
+                    module: 'featureFlag',
+                    statusCodeKey: 'disabled',
                     messagePath: 'featureFlag.error.disabled',
                 },
                 {
                     httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
                     statusCode: EnumFeatureFlagStatusCodeError.notConfigured,
+                    module: 'featureFlag',
+                    statusCodeKey: 'notConfigured',
                     messagePath: 'featureFlag.error.notConfigured',
                 },
             ]);

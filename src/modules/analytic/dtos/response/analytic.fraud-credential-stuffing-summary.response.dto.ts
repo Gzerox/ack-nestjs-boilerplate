@@ -15,7 +15,7 @@ export const AnalyticFraudCredentialStuffingSummaryResponseSchema =
                 description: 'Thresholds the detector applied',
                 example: { minUniqueAccounts: 5 },
             }),
-    });
+    }).meta({ id: 'AnalyticFraudCredentialStuffingSummaryResponse' });
 
 /** @public */
 export type AnalyticFraudCredentialStuffingSummaryResponseDto = z.infer<

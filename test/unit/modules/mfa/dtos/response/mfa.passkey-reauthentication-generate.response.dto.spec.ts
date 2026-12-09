@@ -1,3 +1,4 @@
+import { createSchema } from 'zod-openapi';
 import { MfaPasskeyReauthenticationGenerateResponseSchema } from '@modules/mfa/dtos/response/mfa.passkey-reauthentication-generate.response.dto';
 
 describe('MfaPasskeyReauthenticationGenerateResponseSchema', () => {
@@ -67,5 +68,22 @@ describe('MfaPasskeyReauthenticationGenerateResponseSchema', () => {
                 code: 'invalid_type',
             }),
         ]);
+    });
+
+    it('documents the options as a reference to the shared options schema', () => {
+        const { components } = createSchema(
+            MfaPasskeyReauthenticationGenerateResponseSchema,
+            { io: 'output' }
+        );
+
+        const component =
+            components.MfaPasskeyReauthenticationGenerateResponse as {
+                properties: Record<string, unknown>;
+            };
+
+        expect(component.properties.passkeyOptions).toEqual({
+            $ref: '#/components/schemas/MfaPasskeyAuthenticationOptionsResponse',
+            description: expect.any(String),
+        });
     });
 });

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { UserLoginPasskeyGenerateResponseSchema } from '@modules/user/dtos/response/user.login-passkey-generate.response.dto';
+import { MfaPasskeyAuthenticationOptionsResponseSchema } from '@modules/mfa/dtos/response/mfa.passkey-authentication-options.response.dto';
 
 /** @public */
 export const MfaPasskeyReauthenticationGenerateResponseSchema = z
@@ -13,11 +13,10 @@ export const MfaPasskeyReauthenticationGenerateResponseSchema = z
             description: 'Challenge token TTL in milliseconds',
             example: 300000,
         }),
-        passkeyOptions:
-            UserLoginPasskeyGenerateResponseSchema.shape.passkeyOptions.meta({
-                description:
-                    'Options to pass to navigator.credentials.get as JSON; allowCredentials lists the passkeys of the caller',
-            }),
+        passkeyOptions: MfaPasskeyAuthenticationOptionsResponseSchema.meta({
+            description:
+                'Options to pass to navigator.credentials.get as JSON; allowCredentials lists the passkeys of the caller',
+        }),
     })
     .meta({ id: 'MfaPasskeyReauthenticationGenerateResponse' });
 

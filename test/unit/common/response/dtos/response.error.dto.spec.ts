@@ -1,3 +1,4 @@
+import { createSchema } from 'zod-openapi';
 import { EnumMessageLanguage } from '@common/message/enums/message.enum';
 import { ResponseErrorSchema } from '@common/response/dtos/response.error.dto';
 
@@ -91,6 +92,19 @@ describe('ResponseErrorSchema', () => {
         const result = ResponseErrorSchema.parse(payload);
 
         expect(result).toEqual(payload);
+    });
+
+    it('documents an error code and an error message path as its examples', () => {
+        const { components } = createSchema(ResponseErrorSchema, {
+            io: 'output',
+        });
+
+        expect(components.ResponseError).toMatchObject({
+            properties: {
+                statusCode: { example: 50300 },
+                message: { example: 'request.error.validation' },
+            },
+        });
     });
 
     it('strips an undeclared key', () => {

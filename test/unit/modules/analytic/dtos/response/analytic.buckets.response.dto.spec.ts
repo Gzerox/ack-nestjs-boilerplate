@@ -1,3 +1,4 @@
+import { createSchema } from 'zod-openapi';
 import { AnalyticBucketsResponseSchema } from '@modules/analytic/dtos/response/analytic.buckets.response.dto';
 
 describe('AnalyticBucketsResponseSchema', () => {
@@ -16,5 +17,23 @@ describe('AnalyticBucketsResponseSchema', () => {
         });
 
         expect(result).toEqual(row);
+    });
+
+    it('documents a bucket key as the label the bucket counts', () => {
+        const { components } = createSchema(AnalyticBucketsResponseSchema, {
+            io: 'output',
+        });
+
+        expect(components.AnalyticBucketsResponse).toMatchObject({
+            properties: {
+                buckets: {
+                    items: {
+                        properties: {
+                            key: { description: 'Label the bucket counts' },
+                        },
+                    },
+                },
+            },
+        });
     });
 });

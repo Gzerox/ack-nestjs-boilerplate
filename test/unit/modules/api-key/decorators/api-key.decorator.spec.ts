@@ -18,7 +18,10 @@ import {
     expectRequestContextMissingWithKey,
 } from '@test/unit/helpers/test.unit.request.helper';
 import { EnumApiKeyStatusCodeError } from '@modules/api-key/enums/api-key.status-code.enum';
-import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
+import {
+    DocResponseEntryMetaKey,
+    DocSecurityMetaKey,
+} from '@common/doc/constants/doc.constant';
 import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { EnumApiKeyType } from '@generated/prisma-client/client';
@@ -39,6 +42,9 @@ describe('api-key.decorator', () => {
             expect(
                 Reflect.getMetadata(ApiKeyXTypeMetaKey, descriptor.value)
             ).toEqual([EnumApiKeyType.system]);
+            expect(
+                Reflect.getMetadata(DocSecurityMetaKey, descriptor.value)
+            ).toEqual(['xApiKey']);
         });
 
         it('documents the api key error kit, in order', () => {
@@ -55,26 +61,36 @@ describe('api-key.decorator', () => {
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumApiKeyStatusCodeError.xApiKeyRequired,
+                    module: 'apiKey',
+                    statusCodeKey: 'xApiKeyRequired',
                     messagePath: 'apiKey.error.xApiKey.required',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumApiKeyStatusCodeError.xApiKeyInvalid,
+                    module: 'apiKey',
+                    statusCodeKey: 'xApiKeyInvalid',
                     messagePath: 'apiKey.error.xApiKey.invalid',
                 },
                 {
                     httpStatus: HttpStatus.BAD_REQUEST,
                     statusCode: EnumApiKeyStatusCodeError.expired,
+                    module: 'apiKey',
+                    statusCodeKey: 'expired',
                     messagePath: 'apiKey.error.expired',
                 },
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumApiKeyStatusCodeError.xApiKeyForbidden,
+                    module: 'apiKey',
+                    statusCodeKey: 'xApiKeyForbidden',
                     messagePath: 'apiKey.error.xApiKey.forbidden',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumApiKeyStatusCodeError.guardMissing,
+                    module: 'apiKey',
+                    statusCodeKey: 'guardMissing',
                     messagePath: 'apiKey.error.guardMissing',
                 },
             ]);
@@ -94,6 +110,9 @@ describe('api-key.decorator', () => {
             expect(
                 Reflect.getMetadata(ApiKeyXTypeMetaKey, descriptor.value)
             ).toEqual([EnumApiKeyType.default]);
+            expect(
+                Reflect.getMetadata(DocSecurityMetaKey, descriptor.value)
+            ).toEqual(['xApiKey']);
         });
 
         it('documents the api key error kit, in order', () => {
@@ -110,26 +129,36 @@ describe('api-key.decorator', () => {
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumApiKeyStatusCodeError.xApiKeyRequired,
+                    module: 'apiKey',
+                    statusCodeKey: 'xApiKeyRequired',
                     messagePath: 'apiKey.error.xApiKey.required',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumApiKeyStatusCodeError.xApiKeyInvalid,
+                    module: 'apiKey',
+                    statusCodeKey: 'xApiKeyInvalid',
                     messagePath: 'apiKey.error.xApiKey.invalid',
                 },
                 {
                     httpStatus: HttpStatus.BAD_REQUEST,
                     statusCode: EnumApiKeyStatusCodeError.expired,
+                    module: 'apiKey',
+                    statusCodeKey: 'expired',
                     messagePath: 'apiKey.error.expired',
                 },
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumApiKeyStatusCodeError.xApiKeyForbidden,
+                    module: 'apiKey',
+                    statusCodeKey: 'xApiKeyForbidden',
                     messagePath: 'apiKey.error.xApiKey.forbidden',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumApiKeyStatusCodeError.guardMissing,
+                    module: 'apiKey',
+                    statusCodeKey: 'guardMissing',
                     messagePath: 'apiKey.error.guardMissing',
                 },
             ]);

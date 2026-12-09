@@ -72,11 +72,15 @@ describe('project.decorator', () => {
             expect(entries).toContainEqual({
                 httpStatus: HttpStatus.NOT_FOUND,
                 statusCode: EnumProjectStatusCodeError.notFound,
+                module: 'project',
+                statusCodeKey: 'notFound',
                 messagePath: 'project.error.notFound',
             });
             expect(entries).toContainEqual({
                 httpStatus: HttpStatus.FORBIDDEN,
                 statusCode: EnumProjectStatusCodeError.memberForbidden,
+                module: 'project',
+                statusCodeKey: 'memberForbidden',
                 messagePath: 'project.error.memberForbidden',
             });
         });
@@ -107,6 +111,8 @@ describe('project.decorator', () => {
             expect(entries).toContainEqual({
                 httpStatus: HttpStatus.FORBIDDEN,
                 statusCode: EnumProjectStatusCodeError.roleForbidden,
+                module: 'project',
+                statusCodeKey: 'roleForbidden',
                 messagePath: 'project.error.roleForbidden',
             });
         });

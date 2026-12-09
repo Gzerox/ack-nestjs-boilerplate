@@ -97,22 +97,38 @@ export const WorkspaceInviteUserListSelect = {
 export const WorkspaceProtectedDocErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.BAD_REQUEST,
+        module: 'workspace',
         statusCode: EnumWorkspaceStatusCodeError.headerMissing,
+        statusCodeKey:
+            EnumWorkspaceStatusCodeError[
+                EnumWorkspaceStatusCodeError.headerMissing
+            ],
         messagePath: 'workspace.error.headerMissing',
     },
     {
         httpStatus: HttpStatus.NOT_FOUND,
+        module: 'workspace',
         statusCode: EnumWorkspaceStatusCodeError.notFound,
+        statusCodeKey:
+            EnumWorkspaceStatusCodeError[EnumWorkspaceStatusCodeError.notFound],
         messagePath: 'workspace.error.notFound',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'user',
         statusCode: EnumUserStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumUserStatusCodeError[EnumUserStatusCodeError.guardMissing],
         messagePath: 'user.error.guardMissing',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'workspace',
         statusCode: EnumWorkspaceStatusCodeError.memberForbidden,
+        statusCodeKey:
+            EnumWorkspaceStatusCodeError[
+                EnumWorkspaceStatusCodeError.memberForbidden
+            ],
         messagePath: 'workspace.error.memberForbidden',
     },
 ];
@@ -122,7 +138,12 @@ export const WorkspaceRoleProtectedDocErrors: IDocResponseEntry[] = [
     ...WorkspaceProtectedDocErrors,
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'workspace',
         statusCode: EnumWorkspaceStatusCodeError.roleForbidden,
+        statusCodeKey:
+            EnumWorkspaceStatusCodeError[
+                EnumWorkspaceStatusCodeError.roleForbidden
+            ],
         messagePath: 'workspace.error.roleForbidden',
     },
 ];

@@ -13,17 +13,26 @@ export const PolicyStoreKey = 'PolicyStoreKey';
 export const PolicyProtectedDocErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'policy',
         statusCode: EnumPolicyStatusCodeError.forbidden,
+        statusCodeKey:
+            EnumPolicyStatusCodeError[EnumPolicyStatusCodeError.forbidden],
         messagePath: 'policy.error.forbidden',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'user',
         statusCode: EnumUserStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumUserStatusCodeError[EnumUserStatusCodeError.guardMissing],
         messagePath: 'user.error.guardMissing',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'policy',
         statusCode: EnumPolicyStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumPolicyStatusCodeError[EnumPolicyStatusCodeError.guardMissing],
         messagePath: 'policy.error.guardMissing',
     },
 ];

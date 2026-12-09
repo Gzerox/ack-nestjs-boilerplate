@@ -43,11 +43,15 @@ describe('term-policy.decorator', () => {
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumTermPolicyStatusCodeError.requiredInvalid,
+                    module: 'termPolicy',
+                    statusCodeKey: 'requiredInvalid',
                     messagePath: 'termPolicy.error.requiredInvalid',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumUserStatusCodeError.guardMissing,
+                    module: 'user',
+                    statusCodeKey: 'guardMissing',
                     messagePath: 'user.error.guardMissing',
                 },
             ]);

@@ -1,7 +1,10 @@
 import { HttpStatus } from '@nestjs/common';
 import { EnumAuthStatusCodeError } from '@modules/auth/enums/auth.status-code.enum';
 import { EnumSessionStatusCodeError } from '@modules/session/enums/session.status-code.enum';
-import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
+import {
+    DocResponseEntryMetaKey,
+    DocSecurityMetaKey,
+} from '@common/doc/constants/doc.constant';
 import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import type { ExecutionContext, Type } from '@nestjs/common';
@@ -39,8 +42,8 @@ describe('auth.jwt.decorator', () => {
                 Reflect.getMetadata(GUARDS_METADATA, descriptor.value)
             ).toEqual([AuthJwtAccessGuard]);
             expect(
-                Reflect.getMetadata('swagger/apiSecurity', descriptor.value)
-            ).toEqual([{ accessToken: [] }]);
+                Reflect.getMetadata(DocSecurityMetaKey, descriptor.value)
+            ).toEqual(['accessToken']);
         });
 
         it('documents the access token error kit, in order', () => {
@@ -57,16 +60,22 @@ describe('auth.jwt.decorator', () => {
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumAuthStatusCodeError.jwtAccessTokenInvalid,
+                    module: 'auth',
+                    statusCodeKey: 'jwtAccessTokenInvalid',
                     messagePath: 'auth.error.accessTokenUnauthorized',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumSessionStatusCodeError.revoked,
+                    module: 'session',
+                    statusCodeKey: 'revoked',
                     messagePath: 'session.error.revoked',
                 },
                 {
                     httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
                     statusCode: EnumAuthStatusCodeError.providerUnavailable,
+                    module: 'auth',
+                    statusCodeKey: 'providerUnavailable',
                     messagePath: 'auth.error.providerUnavailable',
                 },
             ]);
@@ -84,8 +93,8 @@ describe('auth.jwt.decorator', () => {
                 Reflect.getMetadata(GUARDS_METADATA, descriptor.value)
             ).toEqual([AuthJwtRefreshGuard]);
             expect(
-                Reflect.getMetadata('swagger/apiSecurity', descriptor.value)
-            ).toEqual([{ refreshToken: [] }]);
+                Reflect.getMetadata(DocSecurityMetaKey, descriptor.value)
+            ).toEqual(['refreshToken']);
         });
 
         it('documents the refresh token error kit, in order', () => {
@@ -102,11 +111,15 @@ describe('auth.jwt.decorator', () => {
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumAuthStatusCodeError.jwtRefreshTokenInvalid,
+                    module: 'auth',
+                    statusCodeKey: 'jwtRefreshTokenInvalid',
                     messagePath: 'auth.error.refreshTokenUnauthorized',
                 },
                 {
                     httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
                     statusCode: EnumAuthStatusCodeError.providerUnavailable,
+                    module: 'auth',
+                    statusCodeKey: 'providerUnavailable',
                     messagePath: 'auth.error.providerUnavailable',
                 },
             ]);

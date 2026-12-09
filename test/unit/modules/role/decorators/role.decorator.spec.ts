@@ -46,11 +46,15 @@ describe('role.decorator', () => {
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumRoleStatusCodeError.forbidden,
+                    module: 'role',
+                    statusCodeKey: 'forbidden',
                     messagePath: 'role.error.forbidden',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumUserStatusCodeError.guardMissing,
+                    module: 'user',
+                    statusCodeKey: 'guardMissing',
                     messagePath: 'user.error.guardMissing',
                 },
             ]);

@@ -3,7 +3,6 @@ import {
     applyDecorators,
     createParamDecorator,
 } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
 import { ClsServiceManager } from 'nestjs-cls';
 import { RequestContextMissingException } from '@common/request/exceptions/request.context-missing.exception';
 import type {
@@ -17,7 +16,7 @@ import {
     AuthJwtRefreshProtectedDocErrors,
 } from '@modules/auth/constants/auth.constant';
 import { EnumAuthDocSecurityName } from '@modules/auth/enums/auth.enum';
-import { DocErrors } from '@common/doc/decorators/doc.decorator';
+import { DocErrors, DocSecurity } from '@common/doc/decorators/doc.decorator';
 import { AuthJwtAccessGuard } from '@modules/auth/guards/jwt/auth.jwt.access.guard';
 import { AuthJwtRefreshGuard } from '@modules/auth/guards/jwt/auth.jwt.refresh.guard';
 
@@ -59,7 +58,7 @@ export const AuthJwtRefreshContext = createParamDecorator(
 export function AuthJwtAccessProtected(): MethodDecorator {
     return applyDecorators(
         UseGuards(AuthJwtAccessGuard),
-        ApiBearerAuth(EnumAuthDocSecurityName.jwtAccess),
+        DocSecurity(EnumAuthDocSecurityName.jwtAccess),
         DocErrors(...AuthJwtAccessProtectedDocErrors)
     );
 }
@@ -68,7 +67,7 @@ export function AuthJwtAccessProtected(): MethodDecorator {
 export function AuthJwtRefreshProtected(): MethodDecorator {
     return applyDecorators(
         UseGuards(AuthJwtRefreshGuard),
-        ApiBearerAuth(EnumAuthDocSecurityName.jwtRefresh),
+        DocSecurity(EnumAuthDocSecurityName.jwtRefresh),
         DocErrors(...AuthJwtRefreshProtectedDocErrors)
     );
 }

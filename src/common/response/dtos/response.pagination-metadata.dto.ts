@@ -1,5 +1,6 @@
 import { faker } from '@faker-js/faker';
 import { z } from 'zod';
+import { ResponseMetadataExample } from '@common/response/constants/response.constant';
 import { ResponseMetadataSchema } from '@common/response/dtos/response.metadata.dto';
 import { EnumPaginationType } from '@common/pagination/enums/pagination.enum';
 
@@ -98,6 +99,28 @@ export const ResponsePaginationMetadataSchema = ResponseMetadataSchema.extend({
             'When the stored result behind a generated list was computed. Absent before its first run and on any other list.',
         example: faker.date.past(),
     }),
+}).meta({
+    id: 'ResponsePaginationMetadata',
+    description: 'Contain metadata about API',
+    example: {
+        ...ResponseMetadataExample,
+        search: faker.person.fullName(),
+        filters: {},
+        perPage: 20,
+        page: 1,
+        totalPage: 5,
+        count: 100,
+        nextPage: 2,
+        previousPage: 1,
+        nextCursor: faker.string.alphanumeric(16),
+        previousCursor: faker.string.alphanumeric(16),
+        hasNext: true,
+        hasPrevious: false,
+        orderBy: 'latest',
+        availableSearch: ['name'],
+        availableOrderBy: ['latest', 'name'],
+        type: EnumPaginationType.offset,
+    },
 });
 
 /** @public */

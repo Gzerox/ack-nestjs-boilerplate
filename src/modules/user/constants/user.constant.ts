@@ -174,32 +174,50 @@ export const UserLoginAnalyticActions: EnumActivityLogAction[] = [
 export const UserProtectedDocErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'user',
         statusCode: EnumUserStatusCodeError.accountNotFound,
+        statusCodeKey:
+            EnumUserStatusCodeError[EnumUserStatusCodeError.accountNotFound],
         messagePath: 'user.error.accountNotFound',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'user',
         statusCode: EnumUserStatusCodeError.blockedForbidden,
+        statusCodeKey:
+            EnumUserStatusCodeError[EnumUserStatusCodeError.blockedForbidden],
         messagePath: 'user.error.blocked',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'user',
         statusCode: EnumUserStatusCodeError.inactiveForbidden,
+        statusCodeKey:
+            EnumUserStatusCodeError[EnumUserStatusCodeError.inactiveForbidden],
         messagePath: 'user.error.inactive',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'user',
         statusCode: EnumUserStatusCodeError.passwordExpired,
+        statusCodeKey:
+            EnumUserStatusCodeError[EnumUserStatusCodeError.passwordExpired],
         messagePath: 'user.error.passwordExpired',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'user',
         statusCode: EnumUserStatusCodeError.emailNotVerified,
+        statusCodeKey:
+            EnumUserStatusCodeError[EnumUserStatusCodeError.emailNotVerified],
         messagePath: 'user.error.emailNotVerified',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'auth',
         statusCode: EnumAuthStatusCodeError.jwtGuardMissing,
+        statusCodeKey:
+            EnumAuthStatusCodeError[EnumAuthStatusCodeError.jwtGuardMissing],
         messagePath: 'auth.error.jwtGuardMissing',
     },
 ];

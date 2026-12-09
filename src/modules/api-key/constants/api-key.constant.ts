@@ -34,27 +34,46 @@ export const ApiKeyHeaderName = 'x-api-key';
 export const ApiKeySystemProtectedDocErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyRequired,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[
+                EnumApiKeyStatusCodeError.xApiKeyRequired
+            ],
         messagePath: 'apiKey.error.xApiKey.required',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyInvalid,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.xApiKeyInvalid],
         messagePath: 'apiKey.error.xApiKey.invalid',
     },
     {
         httpStatus: HttpStatus.BAD_REQUEST,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.expired,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.expired],
         messagePath: 'apiKey.error.expired',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyForbidden,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[
+                EnumApiKeyStatusCodeError.xApiKeyForbidden
+            ],
         messagePath: 'apiKey.error.xApiKey.forbidden',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.guardMissing],
         messagePath: 'apiKey.error.guardMissing',
     },
 ];
@@ -63,27 +82,46 @@ export const ApiKeySystemProtectedDocErrors: IDocResponseEntry[] = [
 export const ApiKeyProtectedDocErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyRequired,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[
+                EnumApiKeyStatusCodeError.xApiKeyRequired
+            ],
         messagePath: 'apiKey.error.xApiKey.required',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyInvalid,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.xApiKeyInvalid],
         messagePath: 'apiKey.error.xApiKey.invalid',
     },
     {
         httpStatus: HttpStatus.BAD_REQUEST,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.expired,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.expired],
         messagePath: 'apiKey.error.expired',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.xApiKeyForbidden,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[
+                EnumApiKeyStatusCodeError.xApiKeyForbidden
+            ],
         messagePath: 'apiKey.error.xApiKey.forbidden',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'apiKey',
         statusCode: EnumApiKeyStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumApiKeyStatusCodeError[EnumApiKeyStatusCodeError.guardMissing],
         messagePath: 'apiKey.error.guardMissing',
     },
 ];

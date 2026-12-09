@@ -1,3 +1,4 @@
+import { STATUS_CODES } from 'node:http';
 import {
     HttpStatus,
     RequestMethod,
@@ -9,7 +10,7 @@ import { HTTP_CODE_METADATA, METHOD_METADATA } from '@nestjs/common/constants';
 import { ApiProduces, ApiResponse } from '@nestjs/swagger';
 import { z } from 'zod';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
-import { DocErrors } from '@common/doc/decorators/doc.decorator';
+import { DocErrors, DocSuccess } from '@common/doc/decorators/doc.decorator';
 import { EnumFileExtensionDocument } from '@common/file/enums/file.enum';
 import {
     ResponseDocErrors,
@@ -22,6 +23,7 @@ import {
 import { ResponseFileInterceptor } from '@common/response/interceptors/response.file.interceptor';
 import { ResponseInterceptor } from '@common/response/interceptors/response.interceptor';
 import { ResponsePaginationInterceptor } from '@common/response/interceptors/response.pagination.interceptor';
+import { ResponseSchema } from '@common/response/dtos/response.dto';
 import { ResponsePaginationSchema } from '@common/response/dtos/response.pagination.dto';
 import type {
     IResponseFileInterceptorOptions,
@@ -58,17 +60,16 @@ export function Response(
             UseInterceptors(ResponseInterceptor),
             SetMetadata(ResponseMessagePathMetaKey, messagePath),
             ApiProduces(EnumRequestContentType.json),
-            DocErrors(
-                {
-                    httpStatus,
-                    messagePath,
-                    statusCode: httpStatus,
-                    ...(options?.schema
-                        ? { schema: options.schema as z.ZodType }
-                        : {}),
-                },
-                ...ResponseDocErrors
-            ),
+            DocSuccess({
+                httpStatus,
+                messagePath,
+                schema: options?.schema
+                    ? ResponseSchema.extend({
+                          data: options.schema as z.ZodType,
+                      })
+                    : ResponseSchema,
+            }),
+            DocErrors(...ResponseDocErrors),
         ];
 
         if (options?.schema) {
@@ -91,19 +92,17 @@ export function ResponsePagination(
         SetMetadata(ResponseMessagePathMetaKey, messagePath),
         SetMetadata(ResponseSchemaMetaKey, options.schema),
         ApiProduces(EnumRequestContentType.json),
-        DocErrors(
-            {
-                httpStatus: HttpStatus.OK,
-                messagePath,
-                statusCode: HttpStatus.OK,
-                baseSchema: ResponsePaginationSchema,
-                schema: z.array(options.schema as z.ZodType).meta({
+        DocSuccess({
+            httpStatus: HttpStatus.OK,
+            messagePath,
+            schema: ResponsePaginationSchema.extend({
+                data: z.array(options.schema as z.ZodType).meta({
                     description: 'Page of result items',
                     example: [],
                 }),
-            },
-            ...ResponsePaginationDocErrors
-        ),
+            }),
+        }),
+        DocErrors(...ResponsePaginationDocErrors),
     ];
 
     return applyDecorators(...decorators);
@@ -146,7 +145,7 @@ export function ResponseFile(
                 })
             ),
             ApiResponse({
-                description: httpStatus.toString(),
+                description: STATUS_CODES[httpStatus]!,
                 status: httpStatus,
                 content: {
                     [mediaType]: {

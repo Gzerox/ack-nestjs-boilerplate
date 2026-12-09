@@ -69,31 +69,43 @@ describe('user.decorator', () => {
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumUserStatusCodeError.accountNotFound,
+                    module: 'user',
+                    statusCodeKey: 'accountNotFound',
                     messagePath: 'user.error.accountNotFound',
                 },
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumUserStatusCodeError.blockedForbidden,
+                    module: 'user',
+                    statusCodeKey: 'blockedForbidden',
                     messagePath: 'user.error.blocked',
                 },
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumUserStatusCodeError.inactiveForbidden,
+                    module: 'user',
+                    statusCodeKey: 'inactiveForbidden',
                     messagePath: 'user.error.inactive',
                 },
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumUserStatusCodeError.passwordExpired,
+                    module: 'user',
+                    statusCodeKey: 'passwordExpired',
                     messagePath: 'user.error.passwordExpired',
                 },
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumUserStatusCodeError.emailNotVerified,
+                    module: 'user',
+                    statusCodeKey: 'emailNotVerified',
                     messagePath: 'user.error.emailNotVerified',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumAuthStatusCodeError.jwtGuardMissing,
+                    module: 'auth',
+                    statusCodeKey: 'jwtGuardMissing',
                     messagePath: 'auth.error.jwtGuardMissing',
                 },
             ]);

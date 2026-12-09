@@ -51,33 +51,45 @@ describe('auth.social.decorator', () => {
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumAuthStatusCodeError.socialGithubInvalid,
+                    module: 'auth',
+                    statusCodeKey: 'socialGithubInvalid',
                     messagePath: 'auth.error.socialGithubInvalid',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode:
                         EnumAuthStatusCodeError.socialGithubEmailUnverified,
+                    module: 'auth',
+                    statusCodeKey: 'socialGithubEmailUnverified',
                     messagePath: 'auth.error.socialGithubEmailUnverified',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumAuthStatusCodeError.socialGithubRequired,
+                    module: 'auth',
+                    statusCodeKey: 'socialGithubRequired',
                     messagePath: 'auth.error.socialGithubRequired',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumAuthStatusCodeError.socialNonceInvalid,
+                    module: 'auth',
+                    statusCodeKey: 'socialNonceInvalid',
                     messagePath: 'auth.error.socialNonceInvalid',
                 },
                 {
                     httpStatus: HttpStatus.NOT_IMPLEMENTED,
                     statusCode:
                         EnumAuthStatusCodeError.socialGithubNotConfigured,
+                    module: 'auth',
+                    statusCodeKey: 'socialGithubNotConfigured',
                     messagePath: 'auth.error.socialGithubNotConfigured',
                 },
                 {
                     httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
                     statusCode: EnumAuthStatusCodeError.providerUnavailable,
+                    module: 'auth',
+                    statusCodeKey: 'providerUnavailable',
                     messagePath: 'auth.error.providerUnavailable',
                 },
             ]);
@@ -113,27 +125,37 @@ describe('auth.social.decorator', () => {
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumAuthStatusCodeError.socialGoogleInvalid,
+                    module: 'auth',
+                    statusCodeKey: 'socialGoogleInvalid',
                     messagePath: 'auth.error.socialGoogleInvalid',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumAuthStatusCodeError.socialGoogleRequired,
+                    module: 'auth',
+                    statusCodeKey: 'socialGoogleRequired',
                     messagePath: 'auth.error.socialGoogleRequired',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumAuthStatusCodeError.socialNonceInvalid,
+                    module: 'auth',
+                    statusCodeKey: 'socialNonceInvalid',
                     messagePath: 'auth.error.socialNonceInvalid',
                 },
                 {
                     httpStatus: HttpStatus.NOT_IMPLEMENTED,
                     statusCode:
                         EnumAuthStatusCodeError.socialGoogleNotConfigured,
+                    module: 'auth',
+                    statusCodeKey: 'socialGoogleNotConfigured',
                     messagePath: 'auth.error.socialGoogleNotConfigured',
                 },
                 {
                     httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
                     statusCode: EnumAuthStatusCodeError.providerUnavailable,
+                    module: 'auth',
+                    statusCodeKey: 'providerUnavailable',
                     messagePath: 'auth.error.providerUnavailable',
                 },
             ]);

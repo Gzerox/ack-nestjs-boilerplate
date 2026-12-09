@@ -43,16 +43,22 @@ describe('policy.decorator', () => {
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumPolicyStatusCodeError.forbidden,
+                    module: 'policy',
+                    statusCodeKey: 'forbidden',
                     messagePath: 'policy.error.forbidden',
                 },
                 {
                     httpStatus: HttpStatus.UNAUTHORIZED,
                     statusCode: EnumUserStatusCodeError.guardMissing,
+                    module: 'user',
+                    statusCodeKey: 'guardMissing',
                     messagePath: 'user.error.guardMissing',
                 },
                 {
                     httpStatus: HttpStatus.FORBIDDEN,
                     statusCode: EnumPolicyStatusCodeError.guardMissing,
+                    module: 'policy',
+                    statusCodeKey: 'guardMissing',
                     messagePath: 'policy.error.guardMissing',
                 },
             ]);

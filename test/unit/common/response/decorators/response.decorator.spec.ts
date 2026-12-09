@@ -9,9 +9,12 @@ import { DECORATORS } from '@nestjs/swagger';
 import { z } from 'zod';
 import { EnumFileExtensionDocument } from '@common/file/enums/file.enum';
 import {
+    ResponseDocErrors,
     ResponseMessagePathMetaKey,
+    ResponsePaginationDocErrors,
     ResponseSchemaMetaKey,
 } from '@common/response/constants/response.constant';
+import { ResponsePaginationSchema } from '@common/response/dtos/response.pagination.dto';
 import { ResponseInterceptor } from '@common/response/interceptors/response.interceptor';
 import { ResponsePaginationInterceptor } from '@common/response/interceptors/response.pagination.interceptor';
 import {
@@ -23,8 +26,8 @@ import { createResponseFileInterceptorFromClass } from '@test/unit/helpers/test.
 import { buildResponseFileInterceptorDoubles } from '@test/unit/helpers/test.unit.response.helper';
 import {
     buildDecoratorTarget,
-    findDocResponseEntry,
     getDocResponseEntries,
+    getSuccessResponse,
 } from '@test/unit/helpers/test.unit.decorator.helper';
 
 describe('response.decorator', () => {
@@ -47,16 +50,14 @@ describe('response.decorator', () => {
                 Reflect.getMetadata(ResponseSchemaMetaKey, handler)
             ).toBeUndefined();
 
-            const entry = findDocResponseEntry(
-                handler,
-                'response.default.path'
-            );
-            expect(entry).toMatchObject({
-                httpStatus: HttpStatus.OK,
-                messagePath: 'response.default.path',
-                statusCode: HttpStatus.OK,
-            });
-            expect(entry.schema).toBeUndefined();
+            expect(getDocResponseEntries(handler)).toEqual(ResponseDocErrors);
+            const response = getSuccessResponse(handler, HttpStatus.OK);
+            expect(response.description).toBe('OK');
+            expect(Object.keys(response.standardSchema.shape)).toEqual([
+                'statusCode',
+                'message',
+                'metadata',
+            ]);
         });
 
         it('defaults to HTTP 201 for a POST handler carrying no explicit @HttpCode', () => {
@@ -71,8 +72,9 @@ describe('response.decorator', () => {
 
             Response('response.created.path')(target, propertyKey, descriptor);
 
-            const entries = getDocResponseEntries(handler);
-            expect(entries[0]!.httpStatus).toBe(HttpStatus.CREATED);
+            expect(
+                getSuccessResponse(handler, HttpStatus.CREATED).description
+            ).toBe('Created');
         });
 
         it('honors an explicit @HttpCode over the POST default', () => {
@@ -92,8 +94,9 @@ describe('response.decorator', () => {
 
             Response('response.accepted.path')(target, propertyKey, descriptor);
 
-            const entries = getDocResponseEntries(handler);
-            expect(entries[0]!.httpStatus).toBe(HttpStatus.ACCEPTED);
+            expect(
+                getSuccessResponse(handler, HttpStatus.ACCEPTED).description
+            ).toBe('Accepted');
         });
 
         it('keeps the HTTP 200 default when the descriptor value is not a function', () => {
@@ -107,8 +110,9 @@ describe('response.decorator', () => {
                 descriptor
             );
 
-            const entries = getDocResponseEntries(handler);
-            expect(entries[0]!.httpStatus).toBe(HttpStatus.OK);
+            expect(getSuccessResponse(handler, HttpStatus.OK).description).toBe(
+                'OK'
+            );
         });
 
         it('documents and sets the schema metadata when a schema is provided', () => {
@@ -126,8 +130,10 @@ describe('response.decorator', () => {
             expect(Reflect.getMetadata(ResponseSchemaMetaKey, handler)).toBe(
                 schema
             );
-            const entries = getDocResponseEntries(handler);
-            expect(entries[0]!.schema).toBe(schema);
+            expect(
+                getSuccessResponse(handler, HttpStatus.OK).standardSchema.shape
+                    .data
+            ).toBe(schema);
         });
     });
 
@@ -155,16 +161,17 @@ describe('response.decorator', () => {
                 [ResponsePaginationInterceptor]
             );
 
-            const entry = findDocResponseEntry(
-                handler,
-                'response.pagination.path'
+            expect(getDocResponseEntries(handler)).toEqual(
+                ResponsePaginationDocErrors
             );
-            expect(entry).toMatchObject({
-                httpStatus: HttpStatus.OK,
-                messagePath: 'response.pagination.path',
-                statusCode: HttpStatus.OK,
-                baseSchema: expect.anything(),
-            });
+            const { shape } = getSuccessResponse(
+                handler,
+                HttpStatus.OK
+            ).standardSchema;
+            expect(shape.metadata).toBe(
+                ResponsePaginationSchema.shape.metadata
+            );
+            expect(shape.data.safeParse([{ id: 'row-1' }]).success).toBe(true);
         });
     });
 
@@ -200,9 +207,7 @@ describe('response.decorator', () => {
                     content: Record<string, { schema: unknown }>;
                 }
             >;
-            expect(responses[String(HttpStatus.OK)]!.description).toBe(
-                HttpStatus.OK.toString()
-            );
+            expect(responses[String(HttpStatus.OK)]!.description).toBe('OK');
             expect(responses[String(HttpStatus.OK)]!.content).toEqual({
                 'text/csv': { schema: { type: 'string', format: 'binary' } },
             });
@@ -250,7 +255,7 @@ describe('response.decorator', () => {
                 handler
             ) as Record<string, { description: string }>;
             expect(responses[String(HttpStatus.CREATED)]!.description).toBe(
-                HttpStatus.CREATED.toString()
+                'Created'
             );
         });
 
@@ -276,7 +281,7 @@ describe('response.decorator', () => {
                 handler
             ) as Record<string, { description: string }>;
             expect(responses[String(HttpStatus.ACCEPTED)]!.description).toBe(
-                HttpStatus.ACCEPTED.toString()
+                'Accepted'
             );
         });
 
@@ -291,9 +296,7 @@ describe('response.decorator', () => {
                 DECORATORS.API_RESPONSE,
                 handler
             ) as Record<string, { description: string }>;
-            expect(responses[String(HttpStatus.OK)]!.description).toBe(
-                HttpStatus.OK.toString()
-            );
+            expect(responses[String(HttpStatus.OK)]!.description).toBe('OK');
         });
 
         it('produces the requested extension mime type when one is given', () => {

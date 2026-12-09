@@ -1,130 +1,78 @@
-import { HttpStatus, applyDecorators } from '@nestjs/common';
-import { ApiHeaders, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import type { SchemaObject } from '@nestjs/swagger';
-import { createSchema } from 'zod-openapi';
-import { z } from 'zod';
+import { STATUS_CODES } from 'node:http';
+import { applyDecorators } from '@nestjs/common';
+import {
+    ApiHeaders,
+    ApiOperation,
+    ApiResponse,
+    ApiSecurity,
+} from '@nestjs/swagger';
 import type {
     IDocOptions,
     IDocResponseEntry,
+    IDocSuccessOptions,
 } from '@common/doc/interfaces/doc.interface';
-import { ResponseSchema } from '@common/response/dtos/response.dto';
 import { EnumMessageLanguage } from '@common/message/enums/message.enum';
 import {
+    DocErrorSchemaRef,
+    DocExampleRefPrefix,
     DocGlobalErrors,
     DocResponseEntryMetaKey,
+    DocSecurityMetaKey,
 } from '@common/doc/constants/doc.constant';
 import { faker } from '@faker-js/faker';
-import { EnumRequestHeader } from '@common/request/enums/request.enum';
+import {
+    EnumRequestContentType,
+    EnumRequestHeader,
+} from '@common/request/enums/request.enum';
 
 /** @public */
 export function DocErrors(...entries: IDocResponseEntry[]): MethodDecorator {
-    return applyDecorators(
-        ...entries.map(
-            ({ httpStatus, ...entry }): MethodDecorator =>
-                (target, propertyKey, descriptor): void => {
-                    const incoming: IDocResponseEntry[] = [
-                        { ...entry, httpStatus },
-                    ];
+    return (_target, _propertyKey, descriptor): void => {
+        const method = descriptor.value as object;
+        const stored =
+            (Reflect.getMetadata(DocResponseEntryMetaKey, method) as
+                IDocResponseEntry[] | undefined) ?? [];
+        const recorded = new Map(
+            [...stored, ...entries].map(entry => [
+                `${entry.httpStatus}:${entry.statusCode}:${entry.messagePath}`,
+                entry,
+            ])
+        );
 
-                    const method = descriptor.value as object;
-                    const stored =
-                        (Reflect.getMetadata(
-                            DocResponseEntryMetaKey,
-                            method
-                        ) as IDocResponseEntry[] | undefined) ?? [];
+        Reflect.defineMetadata(
+            DocResponseEntryMetaKey,
+            [...recorded.values()],
+            method
+        );
+    };
+}
 
-                    const combined: IDocResponseEntry[] = [...stored];
-                    const seen = new Set<string>(
-                        stored.map(
-                            entry =>
-                                `${entry.httpStatus}:${entry.statusCode}:${entry.messagePath}`
-                        )
-                    );
+/** @public */
+export function DocSecurity(name: string): MethodDecorator {
+    return (_target, _propertyKey, descriptor): void => {
+        const method = descriptor.value as object;
+        const stored =
+            (Reflect.getMetadata(DocSecurityMetaKey, method) as
+                string[] | undefined) ?? [];
 
-                    for (const entry of incoming) {
-                        const key = `${entry.httpStatus}:${entry.statusCode}:${entry.messagePath}`;
+        Reflect.defineMetadata(DocSecurityMetaKey, [...stored, name], method);
+    };
+}
 
-                        if (seen.has(key)) {
-                            continue;
-                        }
-
-                        seen.add(key);
-                        combined.push(entry);
-                    }
-
-                    Reflect.defineMetadata(
-                        DocResponseEntryMetaKey,
-                        combined,
-                        method
-                    );
-
-                    const described = new Set<HttpStatus>(
-                        stored.map(entry => entry.httpStatus)
-                    );
-                    const statusEntries = combined.filter(
-                        entry => entry.httpStatus === httpStatus
-                    );
-
-                    const schemas: SchemaObject[] = statusEntries.map(entry => {
-                        const baseSchema: z.ZodObject =
-                            entry.baseSchema ?? ResponseSchema;
-                        const withData: z.ZodObject = entry.schema
-                            ? baseSchema.extend({ data: entry.schema })
-                            : baseSchema;
-                        const documented = withData.extend({
-                            message: withData.shape.message.meta({
-                                example: entry.messagePath,
-                            }),
-                            statusCode: withData.shape.statusCode.meta({
-                                example: entry.statusCode,
-                            }),
-                        });
-
-                        return createSchema(documented, { io: 'output' })
-                            .schema as SchemaObject;
-                    });
-
-                    const schema: SchemaObject =
-                        schemas.length > 1
-                            ? (createSchema(
-                                  statusEntries[0]?.baseSchema ??
-                                      ResponseSchema,
-                                  { io: 'output' }
-                              ).schema as SchemaObject)
-                            : schemas[0]!;
-                    const description = described.has(httpStatus)
-                        ? ''
-                        : httpStatus.toString();
-                    const metadataExample = (
-                        schema.properties as
-                            Record<string, SchemaObject> | undefined
-                    )?.metadata?.example;
-                    const examples =
-                        schemas.length > 1
-                            ? Object.fromEntries(
-                                  statusEntries.map(entry => [
-                                      entry.messagePath,
-                                      {
-                                          summary: `${entry.statusCode} — ${entry.messagePath}`,
-                                          value: {
-                                              statusCode: entry.statusCode,
-                                              message: entry.messagePath,
-                                              metadata: metadataExample,
-                                          },
-                                      },
-                                  ])
-                              )
-                            : null;
-
-                    ApiResponse({
-                        description,
-                        status: httpStatus,
-                        schema,
-                        ...(examples !== null && { examples }),
-                    })(target, propertyKey, descriptor);
-                }
-        )
-    );
+/** @public */
+export function DocSuccess({
+    httpStatus,
+    messagePath,
+    schema,
+}: IDocSuccessOptions): MethodDecorator {
+    return ApiResponse({
+        status: httpStatus,
+        description: STATUS_CODES[httpStatus]!,
+        standardSchema: schema.extend({
+            statusCode: schema.shape.statusCode.meta({ example: httpStatus }),
+            message: schema.shape.message.meta({ example: messagePath }),
+        }),
+    });
 }
 
 /** @public */
@@ -134,6 +82,58 @@ export function Doc(options?: IDocOptions): MethodDecorator {
     const description = options?.description ?? null;
     const operationId = options?.operation ?? null;
     const errors = options?.errors ?? [];
+
+    const writeErrors: MethodDecorator = (
+        target,
+        propertyKey,
+        descriptor
+    ): void => {
+        const entries = Reflect.getMetadata(
+            DocResponseEntryMetaKey,
+            descriptor.value as object
+        ) as IDocResponseEntry[];
+        const entriesByStatus = Map.groupBy(entries, entry => entry.httpStatus);
+
+        for (const [httpStatus, statusEntries] of entriesByStatus) {
+            ApiResponse({
+                status: httpStatus,
+                description: STATUS_CODES[httpStatus]!,
+                content: {
+                    [EnumRequestContentType.json]: {
+                        schema: { $ref: DocErrorSchemaRef },
+                        examples: Object.fromEntries(
+                            statusEntries.map(({ messagePath }) => [
+                                messagePath,
+                                {
+                                    $ref: `${DocExampleRefPrefix}${messagePath}`,
+                                },
+                            ])
+                        ),
+                    },
+                },
+            })(target, propertyKey, descriptor);
+        }
+    };
+
+    const writeSecurity: MethodDecorator = (
+        target,
+        propertyKey,
+        descriptor
+    ): void => {
+        const names =
+            (Reflect.getMetadata(
+                DocSecurityMetaKey,
+                descriptor.value as object
+            ) as string[] | undefined) ?? [];
+
+        if (names.length > 0) {
+            ApiSecurity(Object.fromEntries(names.map(name => [name, []])))(
+                target,
+                propertyKey,
+                descriptor
+            );
+        }
+    };
 
     return applyDecorators(
         ApiOperation({
@@ -174,6 +174,8 @@ export function Doc(options?: IDocOptions): MethodDecorator {
                 },
             },
         ]),
-        DocErrors(...DocGlobalErrors, ...errors)
+        DocErrors(...DocGlobalErrors, ...errors),
+        writeErrors,
+        writeSecurity
     );
 }

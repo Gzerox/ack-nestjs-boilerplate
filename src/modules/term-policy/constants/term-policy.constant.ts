@@ -38,12 +38,20 @@ export const TermPolicyAcceptanceInclude = {
 export const TermPolicyAcceptanceProtectedDocErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'termPolicy',
         statusCode: EnumTermPolicyStatusCodeError.requiredInvalid,
+        statusCodeKey:
+            EnumTermPolicyStatusCodeError[
+                EnumTermPolicyStatusCodeError.requiredInvalid
+            ],
         messagePath: 'termPolicy.error.requiredInvalid',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'user',
         statusCode: EnumUserStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumUserStatusCodeError[EnumUserStatusCodeError.guardMissing],
         messagePath: 'user.error.guardMissing',
     },
 ];

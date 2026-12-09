@@ -3,6 +3,7 @@ import { MessageModule } from '@common/message/message.module';
 import { HelperModule } from '@common/helper/helper.module';
 import { RequestModule } from '@common/request/request.module';
 import { ResponseModule } from '@common/response/response.module';
+import { DocModule } from '@common/doc/doc.module';
 import configs from '@configs/index';
 import { FileModule } from '@common/file/file.module';
 import { AuthModule } from '@modules/auth/auth.module';
@@ -45,6 +46,7 @@ import { AppEnvSchema } from '@app/dtos/app.env.dto';
         RequestModule.forRoot(),
         LoggerModule.forRoot(),
         ResponseModule.forRoot(),
+        DocModule.forRoot(),
 
         HelperModule.forRoot(),
         PaginationModule.forRoot(),

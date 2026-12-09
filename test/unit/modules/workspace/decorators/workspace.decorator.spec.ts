@@ -31,26 +31,36 @@ describe('workspace.decorator', () => {
         const userGuardMissing = {
             httpStatus: HttpStatus.UNAUTHORIZED,
             statusCode: EnumUserStatusCodeError.guardMissing,
+            module: 'user',
+            statusCodeKey: 'guardMissing',
             messagePath: 'user.error.guardMissing',
         };
         const headerMissing = {
             httpStatus: HttpStatus.BAD_REQUEST,
             statusCode: EnumWorkspaceStatusCodeError.headerMissing,
+            module: 'workspace',
+            statusCodeKey: 'headerMissing',
             messagePath: 'workspace.error.headerMissing',
         };
         const notFound = {
             httpStatus: HttpStatus.NOT_FOUND,
             statusCode: EnumWorkspaceStatusCodeError.notFound,
+            module: 'workspace',
+            statusCodeKey: 'notFound',
             messagePath: 'workspace.error.notFound',
         };
         const memberForbidden = {
             httpStatus: HttpStatus.FORBIDDEN,
             statusCode: EnumWorkspaceStatusCodeError.memberForbidden,
+            module: 'workspace',
+            statusCodeKey: 'memberForbidden',
             messagePath: 'workspace.error.memberForbidden',
         };
         const roleForbidden = {
             httpStatus: HttpStatus.FORBIDDEN,
             statusCode: EnumWorkspaceStatusCodeError.roleForbidden,
+            module: 'workspace',
+            statusCodeKey: 'roleForbidden',
             messagePath: 'workspace.error.roleForbidden',
         };
 
@@ -75,6 +85,23 @@ describe('workspace.decorator', () => {
                 notFound,
                 userGuardMissing,
                 memberForbidden,
+            ]);
+        });
+
+        it('documents the workspace id header as required', () => {
+            const target = {} as Type<unknown>;
+            const descriptor: PropertyDescriptor = { value: vi.fn() };
+
+            WorkspaceProtected()(target, 'method', descriptor);
+
+            expect(
+                Reflect.getMetadata('swagger/apiParameters', descriptor.value)
+            ).toEqual([
+                expect.objectContaining({
+                    name: 'x-workspace-id',
+                    in: 'header',
+                    required: true,
+                }),
             ]);
         });
 

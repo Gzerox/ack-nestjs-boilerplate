@@ -93,6 +93,8 @@ describe('request.decorator', () => {
                 {
                     httpStatus: HttpStatus.NOT_FOUND,
                     statusCode: EnumRequestStatusCodeError.envNotAllowed,
+                    module: 'request',
+                    statusCodeKey: 'envNotAllowed',
                     messagePath: 'http.clientError.notFound',
                 },
             ]);

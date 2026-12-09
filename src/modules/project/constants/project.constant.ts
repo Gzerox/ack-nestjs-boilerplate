@@ -32,17 +32,30 @@ export const ProjectBypassRoles: ReadonlySet<EnumWorkspaceMemberRole> = new Set(
 export const ProjectProtectedDocErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.NOT_FOUND,
+        module: 'project',
         statusCode: EnumProjectStatusCodeError.notFound,
+        statusCodeKey:
+            EnumProjectStatusCodeError[EnumProjectStatusCodeError.notFound],
         messagePath: 'project.error.notFound',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'project',
         statusCode: EnumProjectStatusCodeError.memberForbidden,
+        statusCodeKey:
+            EnumProjectStatusCodeError[
+                EnumProjectStatusCodeError.memberForbidden
+            ],
         messagePath: 'project.error.memberForbidden',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'workspace',
         statusCode: EnumWorkspaceStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumWorkspaceStatusCodeError[
+                EnumWorkspaceStatusCodeError.guardMissing
+            ],
         messagePath: 'workspace.error.guardMissing',
     },
 ];
@@ -51,22 +64,40 @@ export const ProjectProtectedDocErrors: IDocResponseEntry[] = [
 export const ProjectRoleProtectedDocErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.NOT_FOUND,
+        module: 'project',
         statusCode: EnumProjectStatusCodeError.notFound,
+        statusCodeKey:
+            EnumProjectStatusCodeError[EnumProjectStatusCodeError.notFound],
         messagePath: 'project.error.notFound',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'project',
         statusCode: EnumProjectStatusCodeError.memberForbidden,
+        statusCodeKey:
+            EnumProjectStatusCodeError[
+                EnumProjectStatusCodeError.memberForbidden
+            ],
         messagePath: 'project.error.memberForbidden',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'project',
         statusCode: EnumProjectStatusCodeError.roleForbidden,
+        statusCodeKey:
+            EnumProjectStatusCodeError[
+                EnumProjectStatusCodeError.roleForbidden
+            ],
         messagePath: 'project.error.roleForbidden',
     },
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'workspace',
         statusCode: EnumWorkspaceStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumWorkspaceStatusCodeError[
+                EnumWorkspaceStatusCodeError.guardMissing
+            ],
         messagePath: 'workspace.error.guardMissing',
     },
 ];

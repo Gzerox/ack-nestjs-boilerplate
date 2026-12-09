@@ -1,5 +1,6 @@
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { DocResponseEntryMetaKey } from '@common/doc/constants/doc.constant';
+import { DocSecurity } from '@common/doc/decorators/doc.decorator';
 import type { IDocResponseEntry } from '@common/doc/interfaces/doc.interface';
 import { HttpStatus } from '@nestjs/common';
 import { FeatureFlagKeyPathMetaKey } from '@modules/feature-flag/constants/feature-flag.constant';
@@ -47,14 +48,61 @@ describe('feature-flag.decorator', () => {
                 {
                     httpStatus: HttpStatus.NOT_FOUND,
                     statusCode: EnumFeatureFlagStatusCodeError.disabled,
+                    module: 'featureFlag',
+                    statusCodeKey: 'disabled',
                     messagePath: 'featureFlag.error.disabled',
                 },
                 {
                     httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
                     statusCode: EnumFeatureFlagStatusCodeError.notConfigured,
+                    module: 'featureFlag',
+                    statusCodeKey: 'notConfigured',
                     messagePath: 'featureFlag.error.notConfigured',
                 },
             ]);
+        });
+
+        it('documents the anonymous id header as optional on a route with no access token', () => {
+            const publicDescriptor: PropertyDescriptor = { value: vi.fn() };
+            DocSecurity('xApiKey')({}, 'handler', publicDescriptor);
+
+            FeatureFlagProtected(EnumFeatureFlagKey.signUp)(
+                {},
+                'handler',
+                publicDescriptor
+            );
+
+            expect(
+                Reflect.getMetadata(
+                    'swagger/apiParameters',
+                    publicDescriptor.value
+                )
+            ).toEqual([
+                expect.objectContaining({
+                    name: 'x-anonymous-id',
+                    in: 'header',
+                    required: false,
+                }),
+            ]);
+        });
+
+        it('documents no anonymous id header on a route with an access token', () => {
+            const userDescriptor: PropertyDescriptor = { value: vi.fn() };
+            DocSecurity('xApiKey')({}, 'handler', userDescriptor);
+            DocSecurity('accessToken')({}, 'handler', userDescriptor);
+
+            FeatureFlagProtected(EnumFeatureFlagKey.changePassword)(
+                {},
+                'handler',
+                userDescriptor
+            );
+
+            expect(
+                Reflect.getMetadata(
+                    'swagger/apiParameters',
+                    userDescriptor.value
+                )
+            ).toBeUndefined();
         });
 
         it('throws at evaluation on an empty key', () => {

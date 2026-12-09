@@ -43,12 +43,18 @@ export const RoleRank: IRoleRank = {
 export const RoleProtectedDocErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.FORBIDDEN,
+        module: 'role',
         statusCode: EnumRoleStatusCodeError.forbidden,
+        statusCodeKey:
+            EnumRoleStatusCodeError[EnumRoleStatusCodeError.forbidden],
         messagePath: 'role.error.forbidden',
     },
     {
         httpStatus: HttpStatus.UNAUTHORIZED,
+        module: 'user',
         statusCode: EnumUserStatusCodeError.guardMissing,
+        statusCodeKey:
+            EnumUserStatusCodeError[EnumUserStatusCodeError.guardMissing],
         messagePath: 'user.error.guardMissing',
     },
 ];

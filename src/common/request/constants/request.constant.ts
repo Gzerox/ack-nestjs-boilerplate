@@ -22,7 +22,12 @@ export const RequestEnvMetaKey = 'RequestEnvMetaKey';
 export const RequestEnvProtectedDocErrors: IDocResponseEntry[] = [
     {
         httpStatus: HttpStatus.NOT_FOUND,
+        module: 'request',
         statusCode: EnumRequestStatusCodeError.envNotAllowed,
+        statusCodeKey:
+            EnumRequestStatusCodeError[
+                EnumRequestStatusCodeError.envNotAllowed
+            ],
         messagePath: 'http.clientError.notFound',
     },
 ];

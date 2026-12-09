@@ -1,6 +1,7 @@
 import { EnumWorkspaceMemberRole } from '@generated/prisma-client/client';
 import {
     WorkspaceContextStoreKey,
+    WorkspaceIdHeaderName,
     WorkspaceProtectedDocErrors,
     WorkspaceRoleMetaKey,
     WorkspaceRoleProtectedDocErrors,
@@ -12,6 +13,7 @@ import {
     applyDecorators,
     createParamDecorator,
 } from '@nestjs/common';
+import { ApiHeader } from '@nestjs/swagger';
 import { ClsServiceManager } from 'nestjs-cls';
 import { DocErrors } from '@common/doc/decorators/doc.decorator';
 import { RequestContextMissingException } from '@common/request/exceptions/request.context-missing.exception';
@@ -47,6 +49,11 @@ export function WorkspaceProtected(
     return applyDecorators(
         UseGuards(WorkspaceGuard),
         SetMetadata(WorkspaceRoleMetaKey, roles),
+        ApiHeader({
+            name: WorkspaceIdHeaderName,
+            required: true,
+            description: 'Workspace identifier',
+        }),
         DocErrors(
             ...(roles.length === 0
                 ? WorkspaceProtectedDocErrors
